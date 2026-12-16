@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0ede6">
+<title>Scoundrel Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap">
+<!-- Kanji face for the cards. `text=` asks Google Fonts for only the 75 characters used below (~25 KB). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&display=swap&text=%E9%AC%BC%E7%81%AB%E6%B2%B3%E7%AB%A5%E9%8E%8C%E9%BC%AC%E5%8C%96%E7%8C%AB%E7%8B%92%E3%80%85%E7%99%BE%E8%B6%B3%E7%89%9B%E8%BB%8A%E9%9B%B7%E7%8D%A3%E5%A4%A9%E7%8B%97%E5%A6%96%E7%8B%90%E5%A4%A7%E8%9B%87%E9%BE%8D%E7%8E%8B%E9%A4%93%E5%B9%BD%E9%9C%8A%E9%AA%B8%E9%AA%A8%E5%B1%B1%E5%A7%A5%E9%9B%AA%E5%A5%B3%E6%80%A8%E5%A9%86%E5%A4%9C%E5%8F%89%E7%BE%85%E5%88%B9%E4%BF%AE%E8%88%AC%E8%8B%A5%E9%96%BB%E9%AD%94%E6%AD%BB%E7%A5%9E%E7%AB%B9%E6%A7%8D%E6%9C%A8%E5%88%80%E7%9F%AD%E9%8E%96%E8%84%87%E5%B7%AE%E8%96%99%E5%BC%93%E5%A4%AA%E5%90%8D%E6%9C%9D%E9%9C%B2%E8%96%AC%E8%8D%89%E6%B8%85%E6%B0%B4%E7%94%98%E9%85%92%E8%89%AF%E7%A7%98%E4%BB%99%E4%B8%B9%E7%94%9F%E9%82%84%E8%A8%8E%E6%82%AA%E5%85%9A">
+<style>
+  /* ---------- Type ---------- */
+  @font-face {
+    font-family: "TRJN DaVinci";
+    src: url("fonts/TRJNDaVinci-Italic.ttf") format("truetype");
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Die Grotesk C";
+    src: url("fonts/Die%20Grotesk%20C%20-%20Regular.ttf") format("truetype");
+    font-weight: 400; font-style: normal; font-display: swap;
+    ascent-override: 95%; descent-override: 25%; line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: "Die Grotesk C";
+    src: url("fonts/Die%20Grotesk%20C%20-%20Medium.ttf") format("truetype");
+    font-weight: 500; font-style: normal; font-display: swap;
+    ascent-override: 95%; descent-override: 25%; line-gap-override: 0%;
+  }
+
+  :root {
+    --paper: #f0ede6;
+    --card-hi: #fdfcf9;
+    --card-lo: #efebe3;
+    --blind: #ece7de;
+    --ink: #1c1b18;
+    --ink-2: #4d4943;
+    --ink-3: #857f75;
+    --ink-4: #b5afa4;
+    --rule: rgba(28, 27, 24, .14);
+    --rule-2: rgba(28, 27, 24, .07);
+    --sh: 64, 48, 30;
+    --shu: #c0392b;
+    --moss: #4b6f4f;
+    --ai: #33506f;
+    --ochre: #a2762a;
+
+    --f-display: "TRJN DaVinci", "Iowan Old Style", Palatino, Georgia, serif;
+    --f-body: "Die Grotesk C", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --f-mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --f-jp: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif;
+
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --gutter: clamp(20px, 5.5vw, 72px);
+
+    /* raised ink: light from the top-left */
+    --emb: -.02em -.028em 0 rgba(255, 255, 255, 1), .018em .035em .008em rgba(var(--sh), .5), .05em .085em .09em rgba(var(--sh), .2);
+    --emb-svg: drop-shadow(-.5px -.6px 0 rgba(255, 255, 255, 1)) drop-shadow(.5px 1px .5px rgba(var(--sh), .45));
+    /* blind emboss: relief without ink */
+    --blind-txt: -.035em -.035em .01em rgba(255, 255, 255, 1), .035em .05em .035em rgba(var(--sh), .34);
+    --blind-svg: drop-shadow(-.6px -.6px 0 rgba(255, 255, 255, 1)) drop-shadow(.7px .9px .5px rgba(var(--sh), .32));
+    --lift: inset 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 .5px rgba(var(--sh), .18), 0 2px 3px rgba(var(--sh), .08), 0 12px 18px -6px rgba(var(--sh), .16), 0 30px 44px -18px rgba(var(--sh), .38);
+
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .19 0 0 0 0 .12 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { margin: 0; background-color: var(--paper); color: var(--ink); }
+  body {
+    font: 400 15px/1.5 var(--f-body);
+    background-image: var(--grain);
+    font-synthesis: none; font-kerning: normal;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+  button:disabled { cursor: default; }
+  b, strong { font-weight: 500; }
+  h1, h2, h3, h4 { font-weight: 400; margin: 0; }
+  p { margin: 0; }
+  :focus { outline: none; }
+  :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+  ::selection { background: rgba(192, 57, 43, .16); }
+
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .label, .eyebrow { font: 500 11px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .meta { font: 400 11px/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+  .suit { width: 1em; height: 1em; fill: currentColor; display: inline-block; vertical-align: -.12em; flex: none; }
+  .ico { width: .95em; height: .95em; display: inline-block; vertical-align: -.12em; margin-left: .35em; }
+  .ink-red { color: var(--shu); }
+
+  /* ---------- Layout ---------- */
+  /* Phones and tablets get one scrolling column. Desktop fits the whole table on one screen (see "Desktop" below). */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main" "side";
+    max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter) calc(56px + env(safe-area-inset-bottom));
+    transition: transform 1.2s var(--ease), opacity 1s var(--ease); }
+
+  .top { grid-area: top; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    min-height: 60px; padding-top: env(safe-area-inset-top); border-bottom: 1px solid var(--rule); }
+  .brand { display: flex; align-items: flex-start; gap: .14em; font: 400 30px/1 var(--f-display); letter-spacing: -.01em; }
+  .brand .seal { font-size: 7.5px; margin-top: -.2em; }
+  .nav { display: flex; gap: clamp(18px, 3vw, 36px); }
+  .nav button { position: relative; padding: 12px 0; font-weight: 500; font-size: 14px; color: var(--ink-2); transition: color .2s; }
+  .nav button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+  .nav button:hover:not(:disabled) { color: var(--ink); }
+  .nav button:hover:not(:disabled)::after { transform: scaleX(1); }
+  .nav button:disabled { color: var(--ink-4); }
+
+  .seal { display: inline-block; flex: none; writing-mode: vertical-rl; text-orientation: upright;
+    font: 800 clamp(12px, 1.3vw, 18px)/1 var(--f-jp); letter-spacing: .14em;
+    color: #faf0e9; background: var(--shu); padding: .55em .36em .41em; border-radius: .2em;
+    box-shadow: inset 0 0 0 .16em var(--shu), inset 0 0 0 .23em rgba(255, 244, 236, .75), 0 1px 0 rgba(255, 255, 255, .6);
+    transform: rotate(-4deg); margin-top: .5em; }
+  .seal.ink { background: var(--ink); box-shadow: inset 0 0 0 .16em var(--ink), inset 0 0 0 .23em rgba(255, 244, 236, .6); }
+
+  .main { grid-area: main; min-width: 0; }
+
+  /* status: the health card and the weapon stack share one height, --h */
+  .stats { --h: clamp(112px, 18vh, 158px); display: flex; align-items: stretch; gap: clamp(28px, 4vw, 64px);
+    padding: clamp(20px, 3.2vh, 32px) 0; border-bottom: 1px solid var(--rule); }
+
+  /* health card: landscape, with the count pressed into the top-left corner */
+  .hc-wrap { position: relative; flex: none; }
+  .pc.hc { width: calc(var(--h) * 1.6); height: var(--h); border-radius: calc(var(--h) * .075); }
+  .hc .pc-face { font-size: var(--h); } /* 1em = card height */
+  .hc .pc-face::before { content: none; }
+  .hc-count { position: absolute; left: 7.5%; top: 11%; display: flex; align-items: baseline; gap: .07em; }
+  .hp-num { font: 250 .44em/.8 var(--f-mono); font-stretch: 87.5%; letter-spacing: -.05em; font-variant-numeric: tabular-nums; text-shadow: var(--emb); }
+  .hp-max { font: 400 .085em/1 var(--f-mono); color: var(--ink-3); }
+  .hc[data-level="low"] .hp-num { color: var(--shu); }
+  .hc-kj { position: absolute; right: 7%; top: 50%; transform: translateY(-50%); font: 800 .56em/1 var(--f-jp); color: var(--blind); text-shadow: var(--blind-txt); }
+  .hc-foot { position: absolute; left: 7.5%; right: 42%; bottom: 12%; display: grid; gap: .08em; }
+  .hc-label { font: 500 .068em/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .ticks { display: flex; justify-content: space-between; align-items: flex-end; height: .1em; }
+  .ticks i { flex: 0 0 2px; height: 62%; border-radius: 1px; background: var(--rule); transition: background .5s; }
+  .ticks i:nth-child(5n) { height: 100%; }
+  .ticks i.on { background: var(--ink); }
+  .ticks.mid i.on { background: var(--ochre); }
+  .ticks.low i.on { background: var(--shu); }
+
+  /* weapon: the weapon card with each slain monster laid over it */
+  .stat-weapon { --mw: min(calc((var(--h) - 28px) / 1.4), 84px); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; }
+  .weapon { display: flex; align-items: flex-end; gap: clamp(16px, 2.2vw, 30px); min-height: calc(var(--mw) * 1.4); }
+  .wtilt { position: relative; flex: none; }
+  .wstack { position: relative; display: flex; border-radius: calc(var(--mw) * .07); transition: transform .5s var(--ease); }
+  .wstack .pc + .pc { margin-left: calc(var(--mw) * -.68); }
+  .winfo { display: grid; gap: 12px; min-width: 0; padding-bottom: 2px; }
+  .wslain { display: grid; gap: 8px; }
+  .wslain b { font: 300 24px/1 var(--f-mono); }
+  .barehanded { font: 400 clamp(34px, 3.4vw, 46px)/.9 var(--f-display); color: var(--ink-3); }
+  .hint { max-width: 30ch; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+
+  /* room */
+  .room { padding: clamp(28px, 4.4vh, 48px) 0 clamp(28px, 4vh, 44px); }
+  .room-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 40px; }
+  .room-title { font: 400 clamp(48px, min(5.6vw, 9vh), 84px)/.8 var(--f-display); letter-spacing: -.015em; }
+  .room-title .no { font-feature-settings: "onum"; }
+  .status { display: flex; gap: clamp(22px, 3.5vw, 48px); padding-bottom: 4px; }
+  .st { display: grid; gap: 9px; }
+  .st .k { font: 500 10.5px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .st .v { font: 400 13px/1 var(--f-mono); white-space: nowrap; }
+  .st.on .v { color: var(--moss); }
+  .st.warn .v { color: var(--shu); }
+
+  .slots-box { margin-top: clamp(32px, 4.6vh, 48px); }
+  .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 32px); }
+  .slot { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .slot:focus-visible { outline: none; }
+  .slot:focus-visible .pc, .slot:focus-visible .well { outline: 1.5px solid var(--ink); outline-offset: 5px; }
+  .slot.card { --persp: 900px; --tilt: 11deg; }
+  .slot.card:not(:disabled):hover > .pc { --rise: -6px; --zoom: 1.02; box-shadow: var(--lift); }
+  .slot.card:not(:disabled):active > .pc { --rise: -2px; --zoom: .99; }
+  .slot.carried::before { content: "Carried"; position: absolute; left: 0; bottom: 100%; margin-bottom: 9px;
+    font: 500 10px/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; color: var(--shu); }
+  .slot.deal-in .pc { animation: dealIn .65s var(--ease) backwards; animation-delay: calc(var(--d, 0) * 80ms); }
+  @keyframes dealIn { from { opacity: 0; transform: translateY(-26px) rotate(-2deg); } }
+
+  .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-height: 16px;
+    font: 400 12px/1.2 var(--f-mono); color: var(--ink-3); white-space: nowrap; }
+  .cap .out { color: var(--ink); }
+  .cap .out.dmg { color: var(--shu); }
+  .cap .out.heal { color: var(--moss); }
+  .cap .out.equip { color: var(--ai); }
+  .cap .out.zero { color: var(--ink-3); }
+
+  .well { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; aspect-ratio: 5 / 7; border-radius: 7% / 5%; color: var(--ink-3);
+    background: rgba(var(--sh), .035);
+    box-shadow: inset 0 1px 3px rgba(var(--sh), .17), inset 0 0 0 .5px rgba(var(--sh), .13), 0 1px 0 rgba(255, 255, 255, .9);
+    transition: color .25s, background .25s; }
+  .well .plus { font: 200 clamp(26px, 3.4vw, 42px)/1 var(--f-mono); }
+  .well .lbl { font: 500 10px/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; }
+  .slot.empty:not(:disabled):hover .well { color: var(--ink); background: rgba(var(--sh), .065); }
+  .slot.disabled-slot .well { background: none; box-shadow: inset 0 0 0 .5px var(--rule-2); }
+
+  .room-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 36px; margin-top: clamp(26px, 3.6vh, 40px); }
+  .guide { flex: 1 1 280px; min-height: 24px; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+  .actions { display: flex; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 28px;
+    border-radius: 999px; font-weight: 500; font-size: 15px; color: var(--ink); white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--rule); transition: background .25s, color .25s, box-shadow .25s; }
+  .btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--paper); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 20px -12px rgba(var(--sh), .7); }
+  .btn.primary:hover:not(:disabled) { background: #000; }
+  .btn:disabled { color: var(--ink-4); background: none; box-shadow: inset 0 0 0 1px var(--rule-2); }
+
+  /* dungeon + log */
+  .side { grid-area: side; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(32px, 5vw, 72px);
+    border-top: 1px solid var(--rule); }
+  .panel { min-width: 0; padding: 26px 0 10px; }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+  .panel-head .meta { white-space: nowrap; }
+  .panel-head h2 { font: 400 34px/1 var(--f-display); }
+
+  .dstats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px; margin-top: 22px; }
+  .dstats .n { display: block; font: 250 clamp(28px, 3vw, 38px)/.86 var(--f-mono); font-stretch: 87.5%; letter-spacing: -.045em; }
+  .dstats .l { display: block; margin-top: 10px; font-size: 12px; line-height: 1.35; color: var(--ink-3); }
+  .dstats .l .sub { display: block; color: var(--ink-4); }
+  .dstats .l .suit { font-size: 10px; margin-left: 2px; }
+  .dungeon { container: dungeon / inline-size; }
+  @container dungeon (max-width: 300px) { .dstats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; } }
+
+  /* deck switch: a pressed track with a raised paper pill that slides under the deck in use */
+  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px; padding: 3px; border-radius: 999px;
+    background: rgba(var(--sh), .035);
+    box-shadow: inset 0 1px 3px rgba(var(--sh), .17), inset 0 0 0 .5px rgba(var(--sh), .13), 0 1px 0 rgba(255, 255, 255, .9); }
+  .seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px;
+    background: var(--grain), linear-gradient(158deg, var(--card-hi), #f8f5ef 48%, var(--card-lo));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 .5px rgba(var(--sh), .2), 0 1px 2px rgba(var(--sh), .1), 0 6px 12px -6px rgba(var(--sh), .35);
+    transition: transform .45s var(--ease); }
+  .seg[data-on="virtual"]::before { transform: translateX(100%); }
+  .seg button { position: relative; height: 36px; padding: 0 10px; border-radius: 999px; text-align: center; white-space: nowrap;
+    font-weight: 500; font-size: 13px; color: var(--ink-3); transition: color .25s; }
+  .seg button:hover, .seg button[aria-pressed="true"] { color: var(--ink); }
+  .seg button:focus-visible { outline-offset: 1px; border-radius: 999px; }
+
+  .grid44 { display: grid; grid-template-columns: 18px repeat(13, minmax(0, 1fr)); gap: 5px 4px; margin-top: 24px; }
+  .grid44 .sh { display: grid; place-items: center; font-size: 12px; }
+  .grid44 .cell { display: grid; place-items: center; aspect-ratio: 5 / 7; border-radius: 3px;
+    font: 400 10px/1 var(--f-mono); letter-spacing: -.03em;
+    background: linear-gradient(160deg, var(--card-hi), var(--card-lo));
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(var(--sh), .2), 0 1px 2px rgba(var(--sh), .15); }
+  .grid44 .cell.red { color: var(--shu); }
+  .grid44 .cell.used { background: none; color: var(--ink-4); box-shadow: inset 0 0 0 .5px rgba(var(--sh), .12), inset .5px 1px 1.5px rgba(var(--sh), .1); }
+  .grid44 .cell.inroom { box-shadow: 0 0 0 1px var(--ink), 0 1px 2px rgba(var(--sh), .15); }
+  .grid44 .cell.na { visibility: hidden; }
+
+  .log { max-height: 360px; margin-top: 12px; overflow: auto; overscroll-behavior: contain; }
+  .log > div { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; padding: 10px 0;
+    border-top: 1px solid var(--rule-2); font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+  .log > div:first-child { border-top: 0; }
+  .log .r { font: 400 11px/20px var(--f-mono); color: var(--ink-3); }
+  .log .t::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--ink-4); }
+  .log .dmg .t::before { background: var(--shu); }
+  .log .heal .t::before { background: var(--moss); }
+  .log .equip .t::before { background: var(--ai); }
+  .log .run .t::before { background: var(--ochre); }
+
+  /* ---------- Desktop: the whole table on one screen ---------- */
+  @media (min-width: 1000px) and (min-height: 560px) {
+    .app { --gutter: clamp(28px, 3.6vw, 56px); height: 100vh; height: 100dvh; max-width: 1600px; overflow: hidden; padding-bottom: 0;
+      grid-template-columns: minmax(0, 1fr) clamp(290px, 26vw, 380px); grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: "top top" "main side"; column-gap: clamp(28px, 3.4vw, 56px); }
+    .top { min-height: clamp(52px, 7.4vh, 68px); }
+    .main { display: flex; flex-direction: column; min-height: 0; }
+    .room { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: clamp(18px, 3.2vh, 34px) 0 clamp(18px, 3.4vh, 34px); }
+    /* cards take whatever height is left: as wide as four fit, as tall as the box allows */
+    .slots-box { flex: 1 1 auto; min-height: 0; margin-top: clamp(44px, 7vh, 60px); container-type: size; }
+    .slots { --gap: clamp(14px, 1.9vw, 30px); --cw: min(calc((100cqw - 3 * var(--gap)) / 4), calc((100cqh - 30px) / 1.4), 260px);
+      height: 100%; grid-template-columns: repeat(4, var(--cw)); justify-content: space-between; align-content: center; gap: var(--gap); }
+    .room-foot { margin-top: clamp(14px, 2.4vh, 26px); }
+    .side { display: flex; flex-direction: column; min-height: 0; border-top: 0; border-left: 1px solid var(--rule); padding-left: clamp(22px, 2.4vw, 40px); }
+    .panel { padding: clamp(20px, 3.2vh, 32px) 0; }
+    .panel + .panel { border-top: 1px solid var(--rule); }
+    .panel-head h2 { font-size: clamp(28px, 3.8vh, 36px); }
+    .seg { margin-top: clamp(12px, 2vh, 18px); }
+    .dstats { margin-top: clamp(14px, 2.4vh, 22px); }
+    .grid44 { margin-top: clamp(16px, 2.6vh, 26px); }
+    .logp { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
+    .log { flex: 1 1 auto; min-height: 0; max-height: none; padding-bottom: 28px;
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
+  }
+
+  /* ---------- Playing card ---------- */
+  /* 1em inside .pc-face = card width / 7, so every card scales from one width. */
+  .pc { --ink-c: var(--ink); position: relative; display: block; width: 100%; aspect-ratio: 5 / 7;
+    border-radius: 7% / 5%; container-type: inline-size; color: var(--ink-c);
+    background: var(--grain), linear-gradient(158deg, var(--card-hi) 0%, #f8f5ef 48%, var(--card-lo) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(var(--sh), .06), 0 0 0 .5px rgba(var(--sh), .2),
+      0 1px 1px rgba(var(--sh), .08), 0 4px 8px -2px rgba(var(--sh), .1), 0 18px 30px -14px rgba(var(--sh), .32);
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+    -webkit-user-select: none; user-select: none; }
+  .pc.red { --ink-c: var(--shu); }
+  .pc-face { position: absolute; inset: 0; font-size: 14px; font-size: 14.28cqw; }
+  /* embossed ridge frame */
+  .pc-face::before { content: ""; position: absolute; inset: 6% 18.5%; border-radius: .3em;
+    background: linear-gradient(152deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 42%, rgba(var(--sh), .04));
+    box-shadow: -1px -1px 0 rgba(255, 255, 255, 1), 1px 1px 0 rgba(var(--sh), .13), 2px 4px 7px -2px rgba(var(--sh), .16),
+      inset 1px 1px 0 rgba(255, 255, 255, .95), inset -1px -1px 0 rgba(var(--sh), .08); }
+  .pc.court .pc-face::after { content: ""; position: absolute; inset: calc(6% + .3em) calc(18.5% + .3em); border-radius: .16em;
+    box-shadow: inset 0 0 0 .5px rgba(var(--sh), .17); }
+  .pc-idx { position: absolute; top: 5.5%; left: 2.5%; width: 15%; display: flex; flex-direction: column; align-items: center; gap: .16em; line-height: 1; }
+  .pc-idx.br { top: auto; left: auto; bottom: 5.5%; right: 2.5%; transform: rotate(180deg); }
+  .pc-rank { font: 400 1.08em/.9 var(--f-display); letter-spacing: -.06em; text-shadow: var(--emb); white-space: nowrap; }
+  .pc-idx .suit { width: .6em; height: .6em; filter: var(--emb-svg); }
+  .pc-idx .kj { display: none; }
+  .pc-art { position: absolute; inset: 6% 18.5%; display: flex; align-items: center; justify-content: center; }
+  .pc-kanji { writing-mode: vertical-rl; text-orientation: upright; font: 800 1.9em/1 var(--f-jp); letter-spacing: .12em; text-shadow: var(--emb); }
+  .pc-romaji { position: absolute; left: 0; right: 0; bottom: .75em; text-align: center; font: 400 .3em/1 var(--f-mono);
+    letter-spacing: .24em; text-transform: uppercase; color: var(--ink-3); }
+  @container (max-width: 118px) { .pc-romaji { display: none; } }
+
+  .pc.blind { --ink-c: var(--blind);
+    background: var(--grain), linear-gradient(158deg, #faf8f3, #eeeae2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(var(--sh), .14), 0 1px 2px rgba(var(--sh), .08); }
+  .pc.blind .pc-rank, .pc.blind .pc-kanji, .pc.blind .kj, .pc.blind .mini-kj { text-shadow: var(--blind-txt); }
+  .pc.blind .suit { filter: var(--blind-svg); }
+  .pc.blind .pc-romaji { visibility: hidden; }
+  .pc.blind .pc-face::before { box-shadow: -1px -1px 0 #fff, 1px 1px 0 rgba(var(--sh), .1), inset 1px 1px 0 rgba(255, 255, 255, .9), inset -1px -1px 0 rgba(var(--sh), .06); }
+
+  .pc.mini { width: var(--mw, 44px); flex: none;
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(var(--sh), .22), 0 1px 1px rgba(var(--sh), .1), 0 5px 10px -5px rgba(var(--sh), .35); }
+  .pc.mini .pc-face { font-size: 26cqw; }
+  .pc.mini .pc-face::before { display: none; }
+  .pc.mini .pc-idx { top: 7%; left: 4%; width: 30%; }
+  .pc.mini .pc-rank { font-size: 1.1em; }
+  .mini-kj { position: absolute; right: 13%; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; text-orientation: upright;
+    font: 800 .8em/1 var(--f-jp); letter-spacing: .08em; text-shadow: var(--emb); }
+  .pc.mini.sm { --mw: 30px; }
+  .pc.mini.sm .mini-kj { display: none; }
+
+  /* ---------- Sheets ---------- */
+  .backdrop { position: fixed; inset: 0; z-index: 20; display: none; align-items: flex-end; justify-content: center;
+    background: rgba(40, 32, 22, .24); -webkit-backdrop-filter: blur(10px) saturate(.85); backdrop-filter: blur(10px) saturate(.85); }
+  .backdrop.show { display: flex; animation: fadeIn .3s ease both; }
+  .sheet { position: relative; width: 100%; max-width: 940px; max-height: 94vh; max-height: 94dvh; overflow: auto; overscroll-behavior: contain;
+    padding: 14px clamp(20px, 4.5vw, 56px) calc(30px + env(safe-area-inset-bottom));
+    background-color: var(--paper); background-image: var(--grain); border-radius: 28px 28px 0 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 -30px 80px -30px rgba(var(--sh), .45);
+    animation: rise .55s var(--ease) both; }
+  .sheet::before { content: ""; display: block; width: 38px; height: 4px; margin: 0 auto 24px; border-radius: 2px; background: var(--rule); }
+  .sheet.center { width: calc(100% - 32px); max-width: 500px; margin: auto; border-radius: 28px; padding-top: 40px; }
+  .sheet.center::before { display: none; }
+  @keyframes rise { from { transform: translateY(56px); opacity: 0; } }
+  @keyframes fadeIn { from { opacity: 0; } }
+
+  .sheet-head { display: flex; align-items: flex-start; gap: 20px; }
+  .grow { flex: 1; min-width: 0; }
+  .sheet-title { margin-top: 12px; font: 400 clamp(40px, 6.4vw, 60px)/.92 var(--f-display); letter-spacing: -.012em; }
+  .sheet.picker .sheet-title { font-size: clamp(38px, 5vw, 52px); }
+  .sheet-title .of { color: var(--ink-4); }
+  .sheet-title .suit { font-size: .6em; vertical-align: .04em; margin-left: .04em; }
+  .head-btns { display: flex; align-items: center; gap: 10px; flex: none; }
+  .close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink-2);
+    box-shadow: inset 0 0 0 1px var(--rule); transition: color .2s, box-shadow .2s; }
+  .close:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .close svg { width: 14px; height: 14px; }
+  .textbtn { height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 500; font-size: 14px; color: var(--ink-2);
+    box-shadow: inset 0 0 0 1px var(--rule); transition: color .2s, box-shadow .2s; }
+  .textbtn:hover { color: var(--shu); box-shadow: inset 0 0 0 1px var(--shu); }
+
+  /* ---------- Picker ---------- */
+  .pk-title-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+  .pk-progress { display: flex; gap: 8px; padding-bottom: 10px; }
+  .pg { position: relative; width: 30px; }
+  .pg-empty { display: block; width: 30px; aspect-ratio: 5 / 7; border-radius: 7% / 5%;
+    box-shadow: inset 0 1px 2px rgba(var(--sh), .16), inset 0 0 0 .5px rgba(var(--sh), .13); }
+  .pg.cur::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: -9px; height: 2px; border-radius: 1px; background: var(--shu); }
+
+  .pk-sec { margin-top: clamp(22px, 3vw, 30px); }
+  .pk-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 14px;
+    border-top: 1px solid var(--rule); font: 500 11px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .pk-sec-head .num { margin-right: 12px; font: 400 11px/1 var(--f-mono); letter-spacing: 0; color: var(--ink-4); }
+
+  .decks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px clamp(16px, 5vw, 64px); margin-top: 16px; }
+  .dgroup-head { display: inline-flex; align-items: center; gap: 9px; height: 34px; padding-right: 6px;
+    font: 500 12px/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); transition: color .2s; }
+  .dgroup-head .sw { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+  .dgroup.red .dgroup-head .sw { background: var(--shu); }
+  .dgroup-head .note { font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-4); }
+  .dgroup-head:hover, .dgroup-head.sel { color: var(--ink); }
+  .dgroup-head.sel .note { color: var(--ink-3); }
+  .dgroup-decks { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 2vw, 22px); }
+
+  .deck { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; text-align: center; transition: opacity .3s; }
+  .deck:disabled { opacity: .5; }
+  .decks:has(.deck.sel) .deck:not(.sel):not(:disabled) { opacity: .62; }
+  .decks:has(.deck.sel) .deck:not(.sel):not(:disabled):hover { opacity: 1; }
+  .deck:focus-visible { outline-offset: 2px; }
+  .deck-fan { position: relative; width: 100%; max-width: 120px; aspect-ratio: 1 / .9; }
+  .deck-fan .pc { position: absolute; left: 26%; bottom: 3%; width: 48%; transform-origin: 50% 165%; transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+  .deck-fan .pc-face { font-size: 20cqw; }
+  .deck-fan .pc-face::before { inset: 7%; }
+  .deck-fan .pc-idx { top: 7%; left: 6%; width: 24%; }
+  .deck-fan .pc-idx .suit { width: .7em; height: .7em; }
+  .dk-l { transform: rotate(-13deg); }
+  .dk-r { transform: rotate(13deg); }
+  .dk-c { z-index: 1; }
+  .dk-kj { font: 800 .72em/1 var(--f-jp); text-shadow: var(--emb); }
+  .dk-emblem { position: absolute; inset: 0; display: grid; place-items: center; }
+  .dk-emblem .suit { width: 2.3em; height: 2.3em; filter: var(--emb-svg); }
+  .pc.blind .dk-kj { text-shadow: var(--blind-txt); }
+  .deck:not(.sel):not(:disabled):hover .dk-l { transform: rotate(-18deg); }
+  .deck:not(.sel):not(:disabled):hover .dk-r { transform: rotate(18deg); }
+  .deck:not(.sel):not(:disabled):hover .dk-c { transform: translateY(-4%); }
+  .deck.sel .dk-l { transform: rotate(-21deg); }
+  .deck.sel .dk-r { transform: rotate(21deg); }
+  .deck.sel .dk-c { transform: translateY(-8%); box-shadow: var(--lift); }
+  .deck.just .dk-l { animation: dkL .55s var(--ease) both; }
+  .deck.just .dk-r { animation: dkR .55s var(--ease) both; }
+  .deck.just .dk-c { animation: dkC .55s var(--ease) both; }
+  @keyframes dkL { from { transform: rotate(-13deg); } }
+  @keyframes dkR { from { transform: rotate(13deg); } }
+  @keyframes dkC { from { transform: none; } }
+  .deck-name { margin-top: 12px; font-weight: 500; font-size: 15px; }
+  .deck-meta { font: 400 11px/1.4 var(--f-mono); color: var(--ink-3); }
+  .deck::after { content: ""; position: absolute; left: calc(50% - 2.5px); bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: transparent; transition: background .3s; }
+  .deck.sel::after { background: var(--shu); }
+
+  .fan { position: relative; width: 100%; height: 240px; margin-top: 6px; }
+  .fan-card { position: absolute; top: var(--top, 24px); left: calc(50% - var(--cw, 64px) / 2); width: var(--cw, 64px);
+    aspect-ratio: 5 / 7; border-radius: 7% / 5%;
+    transform-origin: 50% var(--pivot, 400px); transform: rotate(var(--rot, 0deg)) translateY(0);
+    transition: transform .7s var(--ease); }
+  .fan.stacked .fan-card { transform: rotate(0deg) translateY(16px); }
+  .fan.opening .fan-card { transition-delay: calc(var(--i) * 22ms); }
+  .fan-card { --persp: 600px; --tilt: 12deg; }
+  .fan-card .pc { transition: transform .28s var(--ease), box-shadow .28s var(--ease); }
+  .fan-card .pc-face { font-size: 19cqw; }
+  .fan-card .pc-face::before, .fan-card .pc-art { inset: 6% 7% 6% 27%; }
+  .fan-card .pc.court .pc-face::after { inset: calc(6% + .24em) calc(7% + .24em) calc(6% + .24em) calc(27% + .24em); }
+  .fan-card .pc-idx { top: 5%; left: 2%; width: 23%; gap: .14em; }
+  .fan-card .pc-idx.br { display: none; }
+  .fan-card .pc-idx .kj { display: block; margin-top: .22em; writing-mode: vertical-rl; text-orientation: upright;
+    font: 800 .6em/1 var(--f-jp); letter-spacing: .06em; text-shadow: var(--emb); }
+  .fan-card .pc-kanji { font-size: 1.3em; }
+  .fan-card:not(:disabled):hover .pc, .fan-card:focus-visible .pc { --rise: -16%; box-shadow: var(--lift); }
+  .fan-card:focus-visible { outline: none; }
+  .fan-card:focus-visible .pc { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+  .fan-card.cur .pc { --rise: -16%; box-shadow: var(--lift), 0 0 0 1.5px var(--shu); }
+
+  .fan-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 240px; margin-top: 6px;
+    border-radius: 22px; text-align: center; background: rgba(var(--sh), .03);
+    box-shadow: inset 0 1px 3px rgba(var(--sh), .13), inset 0 0 0 .5px rgba(var(--sh), .1), 0 1px 0 rgba(255, 255, 255, .8); }
+  .fe-title { font: 400 clamp(30px, 4vw, 38px)/1 var(--f-display); color: var(--ink-2); }
+  .fe-sub { font-size: 13px; color: var(--ink-3); }
+  /* at the start of a dungeon the empty fan offers the virtual deck, without adding height to the picker */
+  .pk-alt { margin-top: 2px; padding: 4px 6px; font-size: 13px; color: var(--ink-3); }
+  .pk-alt b { color: var(--ink); text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: var(--ink-4);
+    text-underline-offset: 4px; transition: text-decoration-color .2s; }
+  .pk-alt:hover b { text-decoration-color: currentColor; }
+
+  .fan-cap { min-height: 20px; margin-top: 16px; text-align: center; font: 400 12px/1.5 var(--f-mono); color: var(--ink-3); }
+  .fan-cap b { font-weight: 400; color: var(--ink); }
+  .fan-cap [lang="ja"] { font: 800 13px/1 var(--f-jp); color: var(--ink); letter-spacing: .06em; }
+
+  .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 20px; padding-top: 16px;
+    border-top: 1px solid var(--rule-2); font: 400 11px/1 var(--f-mono); color: var(--ink-3); }
+  kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-right: 3px; border-radius: 5px;
+    font: 400 10.5px/1 var(--f-mono); color: var(--ink-2); background: linear-gradient(var(--card-hi), var(--card-lo));
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(var(--sh), .24), 0 1px 1px rgba(var(--sh), .16); }
+  @media (hover: none) { .keys { display: none; } }
+
+  /* ---------- Card actions ---------- */
+  .ah { align-items: flex-end; gap: clamp(18px, 3vw, 32px); }
+  .ah-card { --persp: 700px; --tilt: 12deg; position: relative; flex: none; width: clamp(88px, 15vw, 124px); }
+  .ah-card.tilting > .pc { --zoom: 1.03; box-shadow: var(--lift); }
+  .ah .sheet-title { font-size: clamp(34px, 5.4vw, 52px); }
+  .ah-name { margin-top: 14px; font: 400 11px/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .ah-name [lang="ja"] { margin-right: 10px; font: 800 15px/1 var(--f-jp); letter-spacing: .12em; color: var(--ink); }
+  .ah .close { align-self: flex-start; }
+  .reason { margin-top: 24px; padding: 12px 16px; border-radius: 12px; background: rgba(192, 57, 43, .07); color: var(--shu); font-size: 14px; }
+  .acts { margin-top: clamp(24px, 3.5vw, 36px); border-top: 1px solid var(--rule); }
+  .act { display: flex; justify-content: space-between; align-items: center; gap: 20px; width: 100%; padding: 20px 4px;
+    border-bottom: 1px solid var(--rule); text-align: left; transition: background .25s; }
+  .act:hover:not(:disabled) { background: rgba(var(--sh), .04); }
+  .act-t { display: block; font-weight: 500; font-size: 17px; }
+  .act small { display: block; margin-top: 5px; font-size: 13px; color: var(--ink-3); }
+  .act .out { flex: none; font: 300 21px/1 var(--f-mono); letter-spacing: -.03em; white-space: nowrap; }
+  .act .out.dmg { color: var(--shu); }
+  .act .out.heal { color: var(--moss); }
+  .act .out.zero { color: var(--ink-3); }
+  .act.rec:not(:disabled) .act-t::after { content: "Suggested"; display: inline-block; margin-left: 12px; padding: 4px 8px; border-radius: 999px;
+    font: 500 9.5px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; vertical-align: 3px;
+    color: var(--shu); box-shadow: inset 0 0 0 1px rgba(192, 57, 43, .35); }
+  .act:disabled { color: var(--ink-4); }
+  .act:disabled small, .act:disabled .out { color: var(--ink-4); }
+
+  /* ---------- Game over ---------- */
+  .over { text-align: center; }
+  .over .seal { font-size: 26px; margin: 0; }
+  .over-title { margin-top: 28px; font: 400 clamp(36px, 7vw, 48px)/1 var(--f-display); }
+  .score { margin-top: 26px; font: 200 clamp(88px, 22vw, 132px)/.85 var(--f-mono); font-stretch: 87.5%; letter-spacing: -.06em; }
+  .over > .label { display: block; margin-top: 14px; }
+  .over-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 30px 0 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .over-stats div { padding: 14px 0; }
+  .over-stats div + div { border-left: 1px solid var(--rule-2); }
+  .over-stats dt { font: 500 9.5px/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .over-stats dd { margin: 9px 0 0; font: 300 18px/1 var(--f-mono); }
+  .over .actions { margin-top: 28px; }
+  .over .actions .btn { flex: 1; padding: 0 16px; }
+
+  /* ---------- Rules ---------- */
+  .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 64px); margin-top: 26px; }
+  .rules section { padding: 20px 0 14px; border-top: 1px solid var(--rule); }
+  .rules h4 { margin-bottom: 10px; font: 400 28px/1 var(--f-display); }
+  .rules ul { margin: 0; padding: 0; list-style: none; }
+  .rules li { padding: 5px 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .rules li b { color: var(--ink); }
+
+  /* ---------- Tilt ---------- */
+  /* Under a mouse, cards lean toward the pointer like a credit card turned in the light.
+     JS sets --tx and --ty (-1 to 1) on the [data-tilt] host; its first child is the card that moves.
+     Hover states lift the card with --rise and --zoom instead of their own transform. */
+  [data-tilt] > :first-child {
+    transform: perspective(var(--persp, 800px)) translateY(var(--rise, 0px))
+      rotateX(calc(var(--ty, 0) * var(--tilt, 10deg) * -1)) rotateY(calc(var(--tx, 0) * var(--tilt, 10deg))) scale(var(--zoom, 1)); }
+  [data-tilt].tilting > :first-child { transition: transform .14s ease-out, box-shadow .45s var(--ease); }
+  /* the sheen: light where the pointer is, a little shade on the far side */
+  [data-tilt] > :first-child::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 48%),
+      radial-gradient(circle at calc(100% - var(--gx, 50%)) calc(100% - var(--gy, 50%)), rgba(var(--sh), .09), rgba(var(--sh), 0) 60%);
+    transition: opacity .5s var(--ease); }
+  [data-tilt].tilting > :first-child::after { opacity: 1; }
+  .hc-wrap { --persp: 900px; --tilt: 9deg; }
+  .hc-wrap.tilting > .hc { --zoom: 1.02; box-shadow: var(--lift); }
+  .wtilt { --persp: 700px; --tilt: 11deg; }
+  .wtilt.tilting > .wstack { --zoom: 1.04; }
+
+  /* ---------- Splash ---------- */
+  /* The title card covers the table on every page load and new game, then lifts away. */
+  .splash { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+    padding: max(32px, env(safe-area-inset-top)) var(--gutter) max(32px, env(safe-area-inset-bottom));
+    background-color: var(--paper); background-image: var(--grain); box-shadow: 0 30px 70px -20px rgba(var(--sh), .5); }
+  .splash[hidden] { display: none; }
+  .splash-in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(26px, 5vh, 56px);
+    width: 100%; max-width: 1240px; margin: 0 auto; }
+  .splash-mark { display: flex; align-items: flex-start; gap: .06em; margin-left: -.03em;
+    font: 400 clamp(76px, 17vw, 260px)/.8 var(--f-display); letter-spacing: -.015em; }
+  .splash .seal { font-size: clamp(13px, 1.6vw, 24px); }
+  /* the caption hangs off the right edge, under the end of the wordmark */
+  .splash-tag { align-self: flex-end; max-width: 30ch; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.45; color: var(--ink-2); }
+  .splash-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: max(28px, 4.6vh); max-width: 1240px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px;
+    font: 400 11px/1.5 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .splash-foot .nw { white-space: nowrap; }
+  .splash-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--shu); transform-origin: 0 50%; transform: scaleX(0); }
+  .splash.run .splash-mark > span:first-child { animation: wmIn 1.3s var(--ease) calc(var(--t0, 0s) + .15s) both; }
+  .splash.run .seal { animation: stamp .6s cubic-bezier(.3, 1.45, .5, 1) calc(var(--t0, 0s) + .95s) both; }
+  .splash.run .splash-tag { animation: riseIn .9s var(--ease) calc(var(--t0, 0s) + 1.2s) both; }
+  .splash.run .splash-foot > span { animation: riseIn .9s var(--ease) calc(var(--t0, 0s) + 1.45s) both; }
+  .splash.run .splash-bar { animation: fill 3.3s linear calc(var(--t0, 0s) + .3s) both; }
+  .splash.late { --t0: .75s; }
+  .splash.enter { animation: curtainDown .8s cubic-bezier(.76, 0, .24, 1) both; }
+  .splash.out { transform: translateY(-100%); transition: transform 1s cubic-bezier(.76, 0, .24, 1); }
+  .splash.out .splash-in, .splash.out .splash-foot { transform: translateY(-10vh); opacity: 0;
+    transition: transform 1s cubic-bezier(.76, 0, .24, 1), opacity .6s ease; }
+  @keyframes wmIn { from { opacity: 0; transform: translateY(.14em); filter: blur(14px); } }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.9) rotate(-16deg); } to { opacity: 1; transform: rotate(-4deg); } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes fill { to { transform: scaleX(1); } }
+  @keyframes curtainDown { from { transform: translateY(-100%); } }
+  /* while the splash is up the table waits below, and any open sheet stays hidden until the reveal */
+  .is-veiled .app { transform: translateY(6vh); opacity: .35; transition: none; }
+  .is-splash .backdrop { visibility: hidden; }
+  /* on a new game, a still copy of the last table stays in view while the curtain falls over it */
+  .ghost { position: fixed; z-index: 39; margin: 0; pointer-events: none; background-color: var(--paper); background-image: var(--grain); }
+  .ghost, .ghost * { animation: none !important; transition: none !important; }
+
+  /* ---------- Responsive ---------- */
+  /* wide screens: picker sections hang their labels in a left rail */
+  @media (min-width: 960px) {
+    .sheet.picker { max-width: 1040px; }
+    .pk-sec { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+    .pk-sec > :not(.pk-sec-head) { grid-column: 2; }
+    .pk-sec-head { grid-row: span 2; flex-direction: column; justify-content: flex-start; gap: 16px; padding-top: 12px; border-top: 0; }
+    .pk-suit { font: 400 34px/1 var(--f-display); letter-spacing: 0; text-transform: none; color: var(--ink); }
+    .decks, .fan, .fan-empty { margin-top: 0; }
+    .keys { padding-left: 174px; }
+  }
+  /* short laptop screens: tighten the picker so the fan fits without scrolling */
+  @media (min-width: 700px) and (max-height: 860px) {
+    .sheet { padding-top: 10px; }
+    .sheet::before { margin-bottom: 14px; }
+    .sheet.picker { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+    .sheet.picker .sheet-title { margin-top: 6px; font-size: 42px; }
+    .pk-progress { padding-bottom: 8px; }
+    .pg, .pg-empty { width: 26px; }
+    .pk-progress .pc.mini.sm { --mw: 26px; }
+    .pk-sec { margin-top: 20px; }
+    .deck-fan { max-width: 92px; }
+    .deck-name { margin-top: 6px; }
+    .fan-cap { margin-top: 10px; }
+    .keys { margin-top: 14px; padding-top: 12px; }
+  }
+  @media (max-width: 760px) {
+    .side { grid-template-columns: minmax(0, 1fr); }
+    .panel + .panel { border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 14px; }
+    .top { min-height: 54px; }
+    .brand { font-size: 26px; }
+    .nav { gap: 20px; }
+    .nav .wide { display: none; }
+    .stats { --h: 98px; gap: 16px; padding: 20px 0 22px; }
+    .stat-weapon { gap: 12px; }
+    .weapon { flex-wrap: wrap; gap: 10px 14px; min-height: 0; }
+    .winfo { gap: 8px; }
+    .wslain b { font-size: 20px; }
+    .hint { font-size: 12px; }
+    .barehanded { font-size: 30px; }
+    .room { padding: 28px 0 30px; }
+    .room-head { flex-direction: column; align-items: flex-start; }
+    .room-title { font-size: 46px; }
+    .status { gap: 22px; }
+    .slots-box { margin-top: 38px; }
+    .slots { gap: 8px; }
+    .cap { justify-content: flex-start; font-size: 11px; }
+    .cap .role { display: none; }
+    .slot.carried::before { letter-spacing: .1em; font-size: 9px; }
+    .room-foot { margin-top: 22px; }
+    .guide { font-size: 15px; }
+    .actions { width: 100%; }
+    .actions .btn { flex: 1; padding: 0 14px; }
+    .panel { padding-top: 22px; }
+    .panel-head h2 { font-size: 30px; }
+    .dstats { gap: 10px; }
+    .dstats .l { font-size: 11px; }
+    .splash-in { gap: 22px; }
+    .splash-tag { align-self: flex-start; }
+    .splash-foot { flex-direction: column; }
+    .sheet { padding-top: 10px; border-radius: 22px 22px 0 0; }
+    .sheet::before { margin-bottom: 16px; }
+    /* phones: the progress cards ride on the eyebrow row, above the title */
+    .sheet.picker .grow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+    .sheet.picker .pk-title-row { display: contents; }
+    .sheet.picker .sheet-title { order: 3; flex-basis: 100%; }
+    .pk-progress { gap: 6px; padding-bottom: 0; }
+    .pg, .pg-empty { width: 22px; }
+    .pk-progress .pc.mini.sm { --mw: 22px; }
+    .pg.cur::after { bottom: -6px; }
+    .pk-sec { margin-top: 18px; }
+    .pk-sec-head { padding-top: 12px; }
+    .decks { margin-top: 10px; }
+    .dgroup-head .note { display: none; }
+    .deck-name { font-size: 13px; margin-top: 8px; }
+    .deck-meta { font-size: 10px; }
+    .deck-meta > span:first-child, .deck-meta .sep { display: none; }
+    .fan-cap { min-height: 3em; font-size: 11px; }
+    .rules { grid-template-columns: minmax(0, 1fr); }
+    .act { padding: 18px 2px; }
+    .act-t { font-size: 16px; }
+    .act.rec:not(:disabled) .act-t::after { display: none; }
+    .act.rec:not(:disabled) .out { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  }
+  @media (max-width: 340px) {
+    .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  }
+</style>
+</head>
+<body class="is-splash is-veiled">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="s-S" viewBox="0 0 24 24"><path d="M12 2.2c.9 2.1 3.6 4.6 5.9 6.9 1.9 1.9 3.3 3.6 3.3 5.7 0 2.5-1.9 4.3-4.3 4.3-1.5 0-2.8-.7-3.6-1.8.2 1.9 1 3.4 2.4 4.5H8.3c1.4-1.1 2.2-2.6 2.4-4.5-.8 1.1-2.1 1.8-3.6 1.8-2.4 0-4.3-1.8-4.3-4.3 0-2.1 1.4-3.8 3.3-5.7C8.4 6.8 11.1 4.3 12 2.2z"/></symbol>
+  <symbol id="s-C" viewBox="0 0 24 24"><circle cx="12" cy="7.1" r="4.3"/><circle cx="7.2" cy="13.9" r="4.3"/><circle cx="16.8" cy="13.9" r="4.3"/><circle cx="12" cy="12.2" r="2.6"/><path d="M12 9.5c.6 0 1 .4 1 1v1.8c0 3.6.8 6.8 2.9 9.5H8.1c2.1-2.7 2.9-5.9 2.9-9.5v-1.8c0-.6.4-1 1-1z"/></symbol>
+  <symbol id="s-H" viewBox="0 0 24 24"><path d="M12 21.3c-.5-1.5-2.4-3.4-4.6-5.6C5 13.3 2.8 11 2.8 8.1c0-2.7 2.1-4.8 4.7-4.8 1.9 0 3.6 1.1 4.5 2.8.9-1.7 2.6-2.8 4.5-2.8 2.6 0 4.7 2.1 4.7 4.8 0 2.9-2.2 5.2-4.6 7.6-2.2 2.2-4.1 4.1-4.6 5.6z"/></symbol>
+  <symbol id="s-D" viewBox="0 0 24 24"><path d="M12 1.8c1.6 3.2 4 6.6 6.8 10.2-2.8 3.6-5.2 7-6.8 10.2-1.6-3.2-4-6.6-6.8-10.2C8 8.4 10.4 5 12 1.8z"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 16 16"><path d="M14.4 1.6 6.9 9.1M4.7 7.3l4 4M5.9 10.1 2 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="splash run" id="splash" aria-hidden="true">
+  <div class="splash-in">
+    <div class="splash-mark"><span>Scoundrel</span><span class="seal" lang="ja">悪党</span></div>
+    <p class="splash-tag" id="splashTag">A companion for playing Scoundrel with a real deck. You deal, it keeps count.</p>
+  </div>
+  <div class="splash-foot"><span>After the solo card game by <span class="nw">Zach Gage &amp; Kurt Bieg</span></span><span>One deck · 44 cards · 20 health</span></div>
+  <span class="splash-bar"></span>
+</div>
+
+<div class="app" id="app">
+  <header class="top">
+    <h1 class="brand">Scoundrel<span class="seal" lang="ja" aria-hidden="true">悪党</span></h1>
+    <nav class="nav" aria-label="Game">
+      <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="rulesBtn" title="Rules">Rules</button>
+      <button id="newBtn" title="New game">New<span class="wide"> game</span></button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section class="stats" aria-label="Status">
+      <div class="hc-wrap" data-tilt>
+        <div class="pc hc" id="hpCard">
+          <div class="pc-face">
+            <div class="hc-count" id="hp" role="img"></div>
+            <span class="hc-kj" lang="ja" aria-hidden="true">命</span>
+            <div class="hc-foot"><span class="hc-label">Health</span><div class="ticks" id="hpTicks" aria-hidden="true"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-weapon">
+        <div class="label">Weapon</div>
+        <div class="weapon" id="weapon"></div>
+      </div>
+    </section>
+
+    <section class="room" aria-labelledby="roomTitle">
+      <div class="room-head">
+        <h2 class="room-title" id="roomTitle"></h2>
+        <div class="status" id="chips"></div>
+      </div>
+      <div class="slots-box"><div class="slots" id="slots"></div></div>
+      <div class="room-foot">
+        <p class="guide" id="guide" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn" id="runBtn">Run away</button>
+          <button class="btn primary" id="nextBtn">Next room <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <section class="panel dungeon" aria-labelledby="dungeonTitle">
+      <div class="panel-head"><h2 id="dungeonTitle">Dungeon</h2><span class="meta" id="deckSum"></span></div>
+      <div class="seg" id="deckMode" role="group" aria-label="Deck">
+        <button data-mode="real" title="Shuffle a real deck and pick each card you deal">Real deck</button>
+        <button data-mode="virtual" title="The app shuffles the 44 cards and deals every room">Virtual deck</button>
+      </div>
+      <div class="dstats" id="dstats"></div>
+      <div class="grid44" id="grid44"></div>
+    </section>
+    <section class="panel logp" aria-labelledby="logTitle">
+      <div class="panel-head"><h2 id="logTitle">Log</h2></div>
+      <div class="log" id="log"></div>
+    </section>
+  </aside>
+</div>
+
+<div class="backdrop" id="backdrop"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Card model ----------
+  const SUITS = {
+    C: { name: 'Clubs',    glyph: '♣', color: 'black', role: 'monster' },
+    S: { name: 'Spades',   glyph: '♠', color: 'black', role: 'monster' },
+    H: { name: 'Hearts',   glyph: '♥', color: 'red',   role: 'potion'  },
+    D: { name: 'Diamonds', glyph: '♦', color: 'red',   role: 'weapon'  },
+  };
+  const SUIT_ORDER = ['C', 'S', 'H', 'D'];
+  const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const ROLE_LABEL = { monster: 'Monster', potion: 'Potion', weapon: 'Weapon' };
+  const MAX_HP = 20;
+  const ROOM_SIZE = 4;
+
+  const rankLabel = r => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }[r] || String(r));
+  const inDungeon = (s, r) => SUITS[s].color === 'black' || r <= 10;
+  const ALL_CARDS = [];
+  SUIT_ORDER.forEach(s => RANKS.forEach(r => { if (inDungeon(s, r)) ALL_CARDS.push(s + r); }));
+  const TOTAL = ALL_CARDS.length; // 44
+
+  const parse = id => ({ id, suit: id[0], value: +id.slice(1) });
+  const suitOf = id => SUITS[id[0]];
+  const valueOf = id => +id.slice(1);
+  const roleOf = id => suitOf(id).role;
+  const isRed = id => suitOf(id).color === 'red';
+  const label = id => rankLabel(valueOf(id)) + suitOf(id).glyph;
+  const miniHTML = (id, sm) => `<span class="pc mini${sm ? ' sm' : ''} ${isRed(id) ? 'red' : 'blk'}" role="img" aria-label="${fullName(id)}"><span class="pc-face"><span class="pc-idx"><span class="pc-rank">${rankLabel(valueOf(id))}</span>${suitSVG(id[0])}</span><span class="mini-kj" lang="ja">${NAMES[id][0]}</span></span></span>`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- Presentation ----------
+  // Each dungeon card has its own kanji name. Clubs are beasts, spades are spirits,
+  // diamonds are blades, hearts are remedies. Higher values get fiercer (or stronger).
+  const NAMES = {
+    C2: ['鬼火', 'Onibi'], C3: ['河童', 'Kappa'], C4: ['鎌鼬', 'Kamaitachi'], C5: ['化猫', 'Bakeneko'],
+    C6: ['狒々', 'Hihi'], C7: ['百足', 'Mukade'], C8: ['牛鬼', 'Ushi-oni'], C9: ['火車', 'Kasha'],
+    C10: ['雷獣', 'Raijū'], C11: ['天狗', 'Tengu'], C12: ['妖狐', 'Yōko'], C13: ['大蛇', 'Orochi'], C14: ['龍王', 'Ryūō'],
+    S2: ['餓鬼', 'Gaki'], S3: ['幽霊', 'Yūrei'], S4: ['骸骨', 'Gaikotsu'], S5: ['山姥', 'Yamanba'],
+    S6: ['雪女', 'Yuki-onna'], S7: ['怨霊', 'Onryō'], S8: ['鬼婆', 'Onibaba'], S9: ['夜叉', 'Yasha'],
+    S10: ['羅刹', 'Rasetsu'], S11: ['修羅', 'Shura'], S12: ['般若', 'Hannya'], S13: ['閻魔', 'Enma'], S14: ['死神', 'Shinigami'],
+    D2: ['竹槍', 'Takeyari'], D3: ['木刀', 'Bokutō'], D4: ['短刀', 'Tantō'], D5: ['鎖鎌', 'Kusarigama'],
+    D6: ['脇差', 'Wakizashi'], D7: ['薙刀', 'Naginata'], D8: ['大弓', 'Daikyū'], D9: ['太刀', 'Tachi'], D10: ['名刀', 'Meitō'],
+    H2: ['朝露', 'Asatsuyu'], H3: ['薬草', 'Yakusō'], H4: ['清水', 'Shimizu'], H5: ['甘露', 'Kanro'],
+    H6: ['神酒', 'Miki'], H7: ['良薬', 'Ryōyaku'], H8: ['秘薬', 'Hiyaku'], H9: ['霊薬', 'Reiyaku'], H10: ['仙丹', 'Sentan'],
+  };
+  const SUIT_KANJI = { C: '獣', S: '霊', H: '薬', D: '刀' };
+  const RANK_NAME = { 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
+  const GLYPH_SUIT = { '♣': 'C', '♠': 'S', '♥': 'H', '♦': 'D' };
+  const X_ICON = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
+
+  const fullName = id => `${RANK_NAME[valueOf(id)] || valueOf(id)} of ${suitOf(id).name}`;
+  const suitSVG = su => `<svg class="suit" aria-hidden="true"><use href="#s-${su}"/></svg>`;
+  const inkSuit = su => `<span class="ink-${SUITS[su].color}">${suitSVG(su)}</span>`;
+  const labelHTML = id => `${rankLabel(valueOf(id))}${inkSuit(id[0])}`;
+  // escape, drop emoji, swap suit glyphs for the SVG suits
+  const decorate = t => esc(t).replace(/(?:☠|🏆)\uFE0F?\s*/gu, '').replace(/[♣♠♥♦]/g, g => inkSuit(GLYPH_SUIT[g]));
+
+  function cardHTML(id, o = {}) {
+    const v = valueOf(id), [kj, ro] = NAMES[id];
+    const idx = `<span class="pc-rank">${rankLabel(v)}</span>${suitSVG(id[0])}`;
+    return `<span class="pc ${isRed(id) ? 'red' : 'blk'}${v > 10 ? ' court' : ''}${o.blind ? ' blind' : ''}" aria-hidden="true"><span class="pc-face">`
+      + `<span class="pc-idx">${idx}<span class="kj" lang="ja">${kj}</span></span>`
+      + `<span class="pc-art"><span class="pc-kanji" lang="ja">${kj}</span><span class="pc-romaji">${ro}</span></span>`
+      + `<span class="pc-idx br">${idx}</span></span></span>`;
+  }
+  function outHTML(txt, resolved) {
+    if (txt === '✗') return 'discarded';
+    if (txt === '✓') return 'done';
+    if (txt === 'equip') return resolved ? 'equipped' : 'equip';
+    return esc(txt).replace(/\s?⚔/, '<svg class="ico" aria-hidden="true"><use href="#i-sword"/></svg><span class="vh"> with weapon</span>');
+  }
+
+  // ---------- State ----------
+  const KEY = 'scoundrel-tracker-v2'; // the first tracker saves as v1 on the same site, so the two never overwrite each other
+  // Fisher-Yates on crypto randomness. Rejection sampling keeps every order equally likely.
+  function shuffle(ids) {
+    const a = ids.slice(), r = new Uint32Array(1);
+    for (let i = a.length - 1; i > 0; i--) {
+      const n = i + 1, limit = 2 ** 32 - (2 ** 32 % n);
+      do { crypto.getRandomValues(r); } while (r[0] >= limit);
+      const j = r[0] % n;
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  const fresh = (mode = 'real') => ({
+    mode,                      // 'real': you deal your own deck. 'virtual': the app deals from `order`.
+    order: shuffle(ALL_CARDS), // this dungeon's shuffled deck, top card first
+    under: [],                 // cards you ran from, in the order they went to the bottom
+    hp: MAX_HP,
+    weapon: null,              // { card, slain: [] }
+    room: [null, null, null, null], // { card, resolved, carried, note }
+    resolvedInRoom: 0,
+    potionUsedInRoom: false,
+    ranLastRoom: false,
+    used: [],
+    roomNo: 1,
+    lastResolved: null,
+    stats: { slain: 0, dmg: 0, healed: 0, runs: 0 },
+    log: [],
+    over: null,
+  });
+  let state = fresh();
+  let history = [];
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ state, history: history.slice(-100) })); } catch (e) { /* ignore */ }
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && d.state && Array.isArray(d.state.room)) { state = d.state; history = d.history || []; }
+    } catch (e) { /* ignore */ }
+  }
+  function commit(fn) {
+    history.push(JSON.stringify(state));
+    if (history.length > 200) history.shift();
+    fn();
+    checkEnd();
+    save();
+    render();
+  }
+  function undo() {
+    if (!history.length) return;
+    state = JSON.parse(history.pop());
+    closeSheet();
+    save();
+    render();
+  }
+  const log = (text, kind = '') => state.log.push({ room: state.roomNo, text, kind });
+
+  // ---------- Derived ----------
+  const roomCards = () => state.room.filter(Boolean);
+  const unresolved = () => roomCards().filter(c => !c.resolved);
+  const inRoomIds = () => roomCards().map(c => c.card);
+  const dungeonLeft = () => TOTAL - state.used.length - unresolved().length;
+  const filledCount = () => roomCards().length;
+  // cards the room should hold when dealt (fewer at the end of the dungeon)
+  const slotsNeeded = () => state.resolvedInRoom > 0 ? filledCount() : Math.min(ROOM_SIZE, filledCount() + dungeonLeft());
+  const roomFull = () => filledCount() >= slotsNeeded() && filledCount() > 0;
+  const isAvailable = (id, except) => id === except || (!state.used.includes(id) && !inRoomIds().includes(id));
+  const untouched = () => !state.used.length && state.roomNo === 1; // nothing faced and no run yet
+  // The virtual dungeon, top card first: the shuffled order, then the cards you ran from in the order
+  // they went under. A card's latest run decides its place. Real-deck games keep an order too,
+  // so switching to the virtual deck mid-dungeon deals whatever is left.
+  function drawPile() {
+    const left = ALL_CARDS.filter(id => isAvailable(id));
+    const under = state.under.filter((id, i, a) => left.includes(id) && a.indexOf(id, i + 1) < 0);
+    return state.order.filter(id => left.includes(id) && !under.includes(id)).concat(under);
+  }
+
+  function weaponUsableOn(v) {
+    const w = state.weapon;
+    if (!w) return false;
+    if (!w.slain.length) return true;
+    return v < valueOf(w.slain[w.slain.length - 1]);
+  }
+  const weaponDamage = v => Math.max(0, v - valueOf(state.weapon.card));
+  const canRun = () => !state.over && roomFull() && filledCount() === ROOM_SIZE && state.resolvedInRoom === 0 && !state.ranLastRoom;
+  const roomDone = () => !state.over && state.resolvedInRoom >= 3 && unresolved().length > 0;
+  const canResolve = () => !state.over && roomFull() && state.resolvedInRoom < 3;
+
+  function remainingMonsterSum() {
+    return ALL_CARDS.filter(id => roleOf(id) === 'monster' && !state.used.includes(id))
+      .reduce((a, id) => a + valueOf(id), 0);
+  }
+
+  function checkEnd() {
+    if (state.over) return;
+    if (state.hp <= 0) {
+      const score = -remainingMonsterSum();
+      state.over = { won: false, score };
+      log(`☠ You died. Score ${score}`, 'dmg');
+    } else if (dungeonLeft() === 0 && unresolved().length === 0 && filledCount() > 0) {
+      let score = state.hp;
+      if (state.hp === MAX_HP && state.lastResolved && roleOf(state.lastResolved) === 'potion') score += valueOf(state.lastResolved);
+      state.over = { won: true, score };
+      log(`🏆 Escaped the dungeon! Score ${score}`, 'heal');
+    }
+  }
+
+  // ---------- Actions ----------
+  function setCard(slot, id) {
+    commit(() => {
+      const prev = state.room[slot];
+      state.room[slot] = { card: id, resolved: false, carried: prev ? prev.carried : false };
+    });
+  }
+  function removeCard(slot) {
+    commit(() => { state.room[slot] = null; });
+  }
+  function resolveCard(slot, how) {
+    commit(() => {
+      const c = state.room[slot];
+      const id = c.card, v = valueOf(id);
+      if (how === 'weapon') {
+        const dmg = weaponDamage(v);
+        state.hp -= dmg; state.stats.dmg += dmg; state.stats.slain++;
+        state.weapon.slain.push(id);
+        c.note = dmg ? `−${dmg}` : '0';
+        log(`Slew ${label(id)} with ${label(state.weapon.card)}: ${dmg ? '−' + dmg + ' HP' : 'no damage'} → ${state.hp}`, 'dmg');
+      } else if (how === 'bare') {
+        state.hp -= v; state.stats.dmg += v; state.stats.slain++;
+        c.note = `−${v}`;
+        log(`Fought ${label(id)} barehanded: −${v} HP → ${state.hp}`, 'dmg');
+      } else if (how === 'equip') {
+        if (state.weapon) {
+          log(`Discarded ${label(state.weapon.card)}${state.weapon.slain.length ? ' + ' + state.weapon.slain.length + ' slain' : ''}`);
+        }
+        state.weapon = { card: id, slain: [] };
+        c.note = 'equip';
+        log(`Equipped ${label(id)}`, 'equip');
+      } else if (how === 'drink') {
+        const gain = Math.min(v, MAX_HP - state.hp);
+        state.hp += gain; state.stats.healed += gain;
+        state.potionUsedInRoom = true;
+        c.note = `+${gain}`;
+        log(`Drank ${label(id)}: +${gain} HP → ${state.hp}`, 'heal');
+      } else if (how === 'discard') {
+        c.note = '✗';
+        log(`Discarded ${label(id)} (already drank a potion this room)`);
+      }
+      c.resolved = true;
+      state.used.push(id);
+      state.resolvedInRoom++;
+      state.lastResolved = id;
+    });
+  }
+  function runAway() {
+    if (!canRun()) return;
+    commit(() => {
+      log(`Ran from room: ${inRoomIds().map(label).join(' ')}`, 'run');
+      state.under.push(...inRoomIds());
+      state.room = [null, null, null, null];
+      state.ranLastRoom = true;
+      state.stats.runs++;
+      nextRoomReset();
+      dealRoom();
+    });
+    openPickerForNext();
+  }
+  function nextRoom() {
+    if (!roomDone()) return;
+    commit(() => {
+      const left = unresolved();
+      state.room = [null, null, null, null];
+      left.forEach((c, i) => { state.room[i] = { card: c.card, resolved: false, carried: true }; });
+      state.ranLastRoom = false;
+      nextRoomReset();
+      dealRoom();
+    });
+    openPickerForNext();
+  }
+  function nextRoomReset() {
+    state.roomNo++;
+    state.resolvedInRoom = 0;
+    state.potionUsedInRoom = false;
+  }
+  // Virtual deck: fill the room's empty slots from the top of the dungeon.
+  function dealRoom() {
+    if (state.mode !== 'virtual' || state.over || state.resolvedInRoom) return;
+    const pile = drawPile(), need = slotsNeeded();
+    for (let i = 0; i < ROOM_SIZE && filledCount() < need; i++) {
+      if (!state.room[i]) state.room[i] = { card: pile.shift(), resolved: false, carried: false };
+    }
+  }
+  const logStart = () => log(state.mode === 'virtual' ? 'New dungeon. The app shuffled 44 cards and dealt your first room.' : 'New dungeon. Deal 4 cards to start.');
+  function newGame() {
+    history = [];
+    state = fresh(state.mode);
+    dealRoom();
+    logStart();
+    closeSheet();
+    save();
+    render();
+    openPickerForNext();
+  }
+  // Switching mid-dungeon keeps the game. Going virtual, the app deals the rest of this dungeon's order.
+  // Going real before anything is faced clears the room, so you deal your own.
+  function setMode(mode) {
+    if (mode === state.mode) return;
+    closeSheet();
+    commit(() => {
+      const restart = mode === 'real' && untouched();
+      state.mode = mode;
+      if (state.over) log(`Switched to a ${mode} deck for the next dungeon.`);
+      else if (mode === 'virtual') {
+        dealRoom();
+        log('Switched to a virtual deck. The app deals from here on.');
+      } else if (restart) {
+        state.room = [null, null, null, null];
+        log('Switched to a real deck. Shuffle it and deal 4 cards.');
+      } else {
+        const pile = drawPile(), under = pile.filter(id => state.under.includes(id));
+        log(pile.length ? `Switched to a real deck. Deal from the ${pile.length} cards left in the dungeon${under.length ? `, with ${under.map(label).join(' ')} at the bottom` : ''}.` : 'Switched to a real deck.');
+      }
+    });
+    openPickerForNext();
+  }
+
+  // ---------- Rendering ----------
+  const $ = id => document.getElementById(id);
+
+  function badgeFor(id) {
+    const v = valueOf(id), role = roleOf(id);
+    if (role === 'monster') {
+      if (weaponUsableOn(v)) { const d = weaponDamage(v); return [`${d ? '−' + d : '0'} ⚔`, d ? 'dmg' : 'zero']; }
+      return [`−${v}`, 'dmg'];
+    }
+    if (role === 'potion') {
+      if (state.potionUsedInRoom) return ['wasted', 'zero'];
+      return [`+${Math.min(v, MAX_HP - state.hp)}`, 'heal'];
+    }
+    return ['equip', 'equip'];
+  }
+
+  let dealt = []; // card id per slot at the previous render, so only newly dealt cards animate in
+  let seenHistory = null; // newGame() starts a new undo history array, so a new array means a new game
+
+  function render() {
+    const s = state;
+    if (history !== seenHistory) { playSplash(seenHistory !== null); seenHistory = history; }
+    $('undoBtn').disabled = !history.length;
+    $('deckMode').dataset.on = s.mode;
+    $('deckMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === s.mode));
+    $('splashTag').textContent = s.mode === 'virtual'
+      ? 'A companion for playing Scoundrel with a virtual deck. It shuffles, deals and keeps count.'
+      : 'A companion for playing Scoundrel with a real deck. You deal, it keeps count.';
+
+    // health
+    const hp = Math.max(0, s.hp);
+    $('hp').innerHTML = `<span class="hp-num">${hp}</span><span class="hp-max">/ ${MAX_HP}</span>`;
+    $('hp').setAttribute('aria-label', `Health ${hp} of ${MAX_HP}`);
+    const pct = hp / MAX_HP * 100;
+    const ticks = $('hpTicks');
+    ticks.className = 'ticks' + (pct > 60 ? '' : pct > 30 ? ' mid' : ' low');
+    ticks.innerHTML = Array.from({ length: MAX_HP }, (_, i) => `<i${i < hp ? ' class="on"' : ''}></i>`).join('');
+    $('hpCard').dataset.level = pct > 60 ? 'ok' : pct > 30 ? 'mid' : 'low';
+
+    // weapon: the weapon card with slain monsters stacked on top of it
+    const w = s.weapon;
+    const hint = !w ? 'Equip a ♦ to reduce monster damage.'
+      : w.slain.length ? `Usable on monsters below ${valueOf(w.slain[w.slain.length - 1])}.`
+      : `Fresh. Blocks ${valueOf(w.card)} damage from any monster.`;
+    $('weapon').innerHTML = (w
+      ? `<div class="wtilt" data-tilt><div class="wstack">${miniHTML(w.card)}${w.slain.map(c => miniHTML(c)).join('')}</div></div>`
+      : '<span class="barehanded">Barehanded</span>')
+      + `<div class="winfo">${w && w.slain.length ? `<div class="wslain"><span class="label">Slain</span><b>${w.slain.length}</b></div>` : ''}<p class="hint">${decorate(hint)}</p></div>`;
+
+    // dungeon stats
+    const deck = ALL_CARDS.filter(id => isAvailable(id));
+    const mons = deck.filter(id => roleOf(id) === 'monster');
+    $('dstats').innerHTML = [
+      [dungeonLeft(), 'Cards left'],
+      [mons.reduce((a, id) => a + valueOf(id), 0), `Monster points<span class="sub">${mons.length} monsters</span>`],
+      [deck.filter(id => roleOf(id) === 'potion').length, `Potions ${inkSuit('H')}`],
+      [deck.filter(id => roleOf(id) === 'weapon').length, `Weapons ${inkSuit('D')}`],
+    ].map(([n, l]) => `<div><span class="n">${n}</span><span class="l">${l}</span></div>`).join('');
+    $('deckSum').textContent = `${s.used.length} used · ${unresolved().length} in room`;
+
+    // room
+    $('roomTitle').innerHTML = `Room <span class="no">${s.roomNo}</span>`;
+    $('chips').innerHTML = [
+      ['Faced', `${s.resolvedInRoom} of 3`, s.resolvedInRoom >= 3 ? 'on' : ''],
+      ['Potion', s.potionUsedInRoom ? 'Used' : 'Ready', s.potionUsedInRoom ? 'warn' : ''],
+      ['Run away', s.ranLastRoom ? 'Ran last room' : 'Available', s.ranLastRoom ? 'warn' : ''],
+    ].map(([k, v, c]) => `<div class="st ${c}"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+
+    const need = slotsNeeded();
+    const slotsEl = $('slots');
+    slotsEl.innerHTML = '';
+    let fresh = 0;
+    s.room.forEach((c, i) => {
+      const b = document.createElement('button');
+      if (!c) {
+        const beyond = i >= need || s.resolvedInRoom > 0 || s.mode === 'virtual';
+        b.className = 'slot empty' + (beyond ? ' disabled-slot' : '');
+        b.disabled = beyond || !!s.over;
+        b.innerHTML = `<span class="well">${beyond ? '' : '<span class="plus">+</span><span class="lbl">Deal</span>'}</span><span class="cap"></span>`;
+        b.setAttribute('aria-label', 'Deal card ' + (i + 1));
+        b.onclick = () => openPicker(i);
+      } else {
+        const id = c.card;
+        const isNew = dealt[i] !== id;
+        b.className = `slot card${c.resolved ? ' resolved' : ''}${c.carried && !c.resolved ? ' carried' : ''}${isNew ? ' deal-in' : ''}`;
+        if (isNew) b.style.setProperty('--d', fresh++);
+        const [txt, cls] = c.resolved ? [c.note || '✓', 'zero'] : badgeFor(id);
+        b.innerHTML = cardHTML(id, { blind: c.resolved }) +
+          `<span class="cap"><span class="role">${c.resolved ? 'Faced' : ROLE_LABEL[roleOf(id)] + ' ' + valueOf(id)}</span><span class="out ${cls}">${outHTML(txt, c.resolved)}</span></span>`;
+        b.setAttribute('aria-label', `${fullName(id)}, ${ROLE_LABEL[roleOf(id)]}${c.resolved ? ', faced' : ''}`);
+        b.disabled = c.resolved || !!s.over;
+        b.dataset.tilt = '';
+        b.onclick = () => openActions(i);
+      }
+      slotsEl.appendChild(b);
+    });
+    dealt = s.room.map(c => c && c.card);
+
+    $('runBtn').disabled = !canRun();
+    $('nextBtn').disabled = !roomDone();
+
+    let g = '';
+    if (s.over) g = s.over.won ? 'Dungeon cleared.' : 'You died.';
+    else if (!roomFull()) g = `Deal ${need - filledCount()} more card${need - filledCount() === 1 ? '' : 's'}. Tap an empty slot.`;
+    else if (roomDone()) g = 'Room cleared. Tap "Next room" and the last card carries over.';
+    else if (s.resolvedInRoom === 0) g = canRun() ? 'Tap a card to face it, or run away.' : 'Tap a card to face it.';
+    else g = `Face ${3 - s.resolvedInRoom} more card${3 - s.resolvedInRoom === 1 ? '' : 's'}.`;
+    if (!s.over && roomFull() && unresolved().length && s.resolvedInRoom < 3 && dungeonLeft() === 0 && unresolved().length <= 3 - s.resolvedInRoom)
+      g = 'Final room. Face every card to escape.';
+    $('guide').textContent = g;
+
+    // grid of 44
+    const inRoom = inRoomIds();
+    let gh = '';
+    SUIT_ORDER.forEach(su => {
+      gh += `<div class="sh">${inkSuit(su)}</div>`;
+      RANKS.forEach(r => {
+        const id = su + r;
+        if (!inDungeon(su, r)) { gh += '<div class="cell na"></div>'; return; }
+        const used = s.used.includes(id) || (inRoom.includes(id) && s.room.find(c => c && c.card === id).resolved);
+        gh += `<div class="cell${isRed(id) ? ' red' : ''}${used ? ' used' : ''}${inRoom.includes(id) ? ' inroom' : ''}" title="${fullName(id)} · ${NAMES[id][1]}">${rankLabel(r)}</div>`;
+      });
+    });
+    $('grid44').innerHTML = gh;
+
+    // log
+    $('log').innerHTML = s.log.slice().reverse()
+      .map(l => `<div class="${l.kind}"><span class="r">R${String(l.room).padStart(2, '0')}</span><span class="t">${decorate(l.text)}</span></div>`).join('');
+
+    if (s.over && !sheetOpen()) openGameOver();
+  }
+
+  // ---------- Sheets ----------
+  const backdrop = $('backdrop'), sheet = $('sheet');
+  let picker = null; // { slot, suit, color, except }
+  const sheetOpen = () => backdrop.classList.contains('show');
+  function showSheet(html, center, kind) {
+    sheet.className = 'sheet' + (center ? ' center' : '') + (kind ? ' ' + kind : '');
+    sheet.innerHTML = html;
+    backdrop.classList.add('show');
+  }
+  function closeSheet() { backdrop.classList.remove('show'); picker = null; }
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSheet(); });
+
+  function openPickerForNext() {
+    if (state.over || state.resolvedInRoom > 0) return;
+    const need = slotsNeeded();
+    for (let i = 0; i < need; i++) if (!state.room[i]) { openPicker(i); return; }
+    closeSheet();
+  }
+
+  function openPicker(slot) {
+    if (state.mode === 'virtual') return; // the app deals, so there is nothing to pick
+    const cur = state.room[slot];
+    const except = cur ? cur.card : null;
+    picker = { slot, suit: except ? except[0] : null, color: except ? suitOf(except).color : null, except };
+    renderPicker();
+  }
+
+  // Suit decks on top; picking one fans its cards out below.
+  function renderPicker() {
+    const p = picker;
+    const need = slotsNeeded();
+    const animate = !!p.suit && p.fanned !== p.suit; // only fan out when a new suit is chosen
+    p.fanned = p.suit;
+    const title = p.except ? `Change ${labelHTML(p.except)}` : `Card ${p.slot + 1} <span class="of">of ${need}</span>`;
+    const progress = state.room.slice(0, Math.max(need, p.slot + 1)).map((c, i) =>
+      `<span class="pg${i === p.slot ? ' cur' : ''}">${c ? miniHTML(c.card, true) : '<span class="pg-empty"></span>'}</span>`).join('');
+
+    const deckHTML = su => {
+      const S = SUITS[su];
+      const left = ALL_CARDS.filter(id => id[0] === su && isAvailable(id, p.except)).length;
+      // a color filter narrows the decks until a suit is picked; after that, any deck is one tap away
+      const dis = (!p.suit && p.color && S.color !== p.color) || !left;
+      const sel = p.suit === su;
+      const n = Math.max(1, Math.min(3, left)); // the fan thins out as the suit runs low
+      const cls = `pc ${S.color === 'red' ? 'red' : 'blk'}${left ? '' : ' blind'} dk`;
+      const back = side => `<span class="${cls} dk-${side}"><span class="pc-face"><span class="pc-idx">${suitSVG(su)}</span></span></span>`;
+      return `<button class="deck${sel ? ' sel' : ''}${sel && animate ? ' just' : ''}" data-suit="${su}" aria-pressed="${sel}" ${dis ? 'disabled' : ''}>
+        <span class="deck-fan">${n > 1 ? back('l') : ''}${n > 2 ? back('r') : ''}<span class="${cls} dk-c"><span class="pc-face"><span class="pc-idx"><span class="dk-kj" lang="ja">${SUIT_KANJI[su]}</span></span><span class="dk-emblem">${suitSVG(su)}</span></span></span></span>
+        <span class="deck-name">${S.name}</span>
+        <span class="deck-meta"><span>${ROLE_LABEL[S.role]}</span><span class="sep"> · </span><span>${left} left</span></span></button>`;
+    };
+    const groupHTML = (col, name, note) => `<div class="dgroup ${col}">
+        <button class="dgroup-head${p.color === col ? ' sel' : ''}" data-color="${col}" aria-pressed="${p.color === col}"><span class="sw"></span>${name}<span class="note">${note}</span></button>
+        <div class="dgroup-decks">${SUIT_ORDER.filter(su => SUITS[su].color === col).map(deckHTML).join('')}</div></div>`;
+
+    const fan = p.suit
+      ? `<div class="fan${animate ? ' stacked' : ''}" role="group" aria-label="${SUITS[p.suit].name}">` + RANKS.filter(r => inDungeon(p.suit, r)).map((r, i) => {
+          const id = p.suit + r;
+          const ok = isAvailable(id, p.except);
+          return `<button class="fan-card${id === p.except ? ' cur' : ''}" data-rank="${r}" data-tilt style="--i:${i}" aria-label="${fullName(id)}${ok ? '' : ', already out'}" ${ok ? '' : 'disabled'}>${cardHTML(id, { blind: !ok })}</button>`;
+        }).join('') + '</div>'
+      : `<div class="fan-empty"><span class="fe-title">Choose a suit</span><span class="fe-sub">${p.color ? `Pick one of the ${p.color} decks.` : 'Its cards fan out here.'}</span>${!p.except && untouched() ? '<button class="pk-alt" data-virtual="1">No deck with you? <b>Use a virtual deck</b></button>' : ''}</div>`;
+    const capDefault = p.suit ? 'Tap the card you dealt. Cards without ink are already out of play.' : 'Pick a suit, or a color to narrow the decks.';
+
+    showSheet(`
+      <div class="sheet-head">
+        <div class="grow"><div class="eyebrow">${p.except ? 'Change card' : 'Deal'}</div>
+          <div class="pk-title-row"><h3 class="sheet-title">${title}</h3><div class="pk-progress" aria-hidden="true">${progress}</div></div></div>
+        <div class="head-btns">
+          ${p.except && state.resolvedInRoom === 0 ? '<button class="textbtn" data-remove="1">Remove</button>' : ''}
+          <button class="close" data-close="1" aria-label="Close">${X_ICON}</button></div></div>
+      <section class="pk-sec">
+        <div class="pk-sec-head"><span><span class="num">01</span>Suit</span></div>
+        <div class="decks">${groupHTML('black', 'Black', 'Monsters')}${groupHTML('red', 'Red', 'Potions, weapons')}</div>
+      </section>
+      <section class="pk-sec">
+        <div class="pk-sec-head"><span><span class="num">02</span>Card</span>${p.suit ? `<span class="pk-suit">${SUITS[p.suit].name}</span>` : ''}</div>
+        ${fan}
+        <p class="fan-cap" id="fanCap">${capDefault}</p>
+      </section>
+      <div class="keys"><span><kbd>c</kbd><kbd>s</kbd><kbd>h</kbd><kbd>d</kbd> suit</span><span><kbd>b</kbd><kbd>r</kbd> color</span><span><kbd>2</kbd>–<kbd>9</kbd> <kbd>0</kbd> <kbd>j</kbd><kbd>q</kbd><kbd>k</kbd><kbd>a</kbd> card</span><span><kbd>esc</kbd> close</span></div>`, false, 'picker');
+    sheet.querySelectorAll('[data-suit]').forEach(b => b.onclick = () => pickSuit(b.dataset.suit));
+    sheet.querySelectorAll('[data-color]').forEach(b => b.onclick = () => pickColor(b.dataset.color));
+    const cap = $('fanCap');
+    sheet.querySelectorAll('[data-rank]').forEach(b => {
+      b.onclick = () => pickRank(+b.dataset.rank);
+      const id = p.suit + b.dataset.rank;
+      const show = () => { cap.innerHTML = `<b>${fullName(id)}</b> · <span lang="ja">${NAMES[id][0]}</span> ${NAMES[id][1]} · ${ROLE_LABEL[roleOf(id)]} ${valueOf(id)}`; };
+      const hide = () => { cap.textContent = capDefault; };
+      b.addEventListener('mouseenter', show); b.addEventListener('focus', show);
+      b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide);
+    });
+    sheet.querySelector('[data-close]').onclick = closeSheet;
+    const rm = sheet.querySelector('[data-remove]');
+    if (rm) rm.onclick = () => { const sl = picker.slot; closeSheet(); removeCard(sl); };
+    const vd = sheet.querySelector('[data-virtual]');
+    if (vd) vd.onclick = () => setMode('virtual');
+    layoutFan(animate);
+  }
+
+  // The fanned cards hang from one pivot below the fan, like a hand of cards.
+  // The arc keeps every index corner visible and tappable.
+  function fanGeometry(width, n, cap = 108, flat = 1) {
+    const maxSpan = Math.min(width, 720);
+    const cw = Math.round(Math.max(52, Math.min(n > 9 ? 100 : 108, cap, maxSpan * (n > 9 ? 0.15 : 0.19))));
+    const span = Math.min(maxSpan, cw * (n > 9 ? 7.2 : 6.67)); // smaller cards spread less, so they still overlap like a held hand
+    const ch = cw * 1.4;
+    const half = flat * (n > 9 ? 2 : 2.2) * Math.max(1, n - 1) * Math.PI / 180;
+    const pivot = (span - cw * Math.cos(half)) / (2 * Math.sin(half));
+    const low = (cw / 2) * Math.sin(half) + (ch - pivot) * Math.cos(half) + pivot; // lowest corner, measured from the middle card's top
+    return { cw, half, pivot, lift: Math.ceil(ch * 0.16) + 8, depth: Math.ceil(Math.max(ch, low)) + 10 };
+  }
+  function layoutFan(animate) {
+    const fan = sheet.querySelector('.fan, .fan-empty');
+    if (!fan) return;
+    const width = fan.clientWidth;
+    // same height for every suit (and the empty state) so the sheet never jumps
+    const tallestAt = (cap, flat) => Math.max(...[13, 9].map(n => { const g = fanGeometry(width, n, cap, flat); return g.lift + g.depth; }));
+    // flatten the arc a little, then shrink the cards, until the whole picker fits on screen without scrolling
+    const room = (parseFloat(getComputedStyle(sheet).maxHeight) || innerHeight * .94) - (sheet.scrollHeight - fan.offsetHeight);
+    let cap = 108, flat = 1;
+    while (tallestAt(cap, flat) > room) {
+      if (flat > .75) flat -= .1;
+      else if (cap > 52) { cap -= 2; flat = 1; }
+      else break;
+    }
+    const tallest = tallestAt(cap, flat);
+    fan.style.height = tallest + 'px';
+    const cards = [...fan.querySelectorAll('.fan-card')];
+    if (!cards.length) return;
+    const n = cards.length, g = fanGeometry(width, n, cap, flat);
+    fan.style.setProperty('--cw', g.cw + 'px');
+    fan.style.setProperty('--pivot', g.pivot.toFixed(1) + 'px');
+    fan.style.setProperty('--top', (g.lift + (tallest - g.lift - g.depth) / 2).toFixed(1) + 'px');
+    cards.forEach((c, i) => c.style.setProperty('--rot', (n > 1 ? (2 * i / (n - 1) - 1) * g.half * 180 / Math.PI : 0).toFixed(2) + 'deg'));
+    if (animate) {
+      fan.getBoundingClientRect(); // commit the stacked pose before fanning out
+      requestAnimationFrame(() => {
+        fan.classList.remove('stacked');
+        fan.classList.add('opening');
+        setTimeout(() => fan.classList.remove('opening'), 1200);
+      });
+    }
+  }
+  window.addEventListener('resize', () => { if (picker) layoutFan(false); });
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (picker) layoutFan(false); }); // web fonts change the picker's height
+
+  function pickSuit(su) {
+    if (!picker) return;
+    picker.suit = su; picker.color = SUITS[su].color;
+    renderPicker();
+  }
+  function pickColor(col) {
+    if (!picker) return;
+    picker.color = col;
+    if (picker.suit && SUITS[picker.suit].color !== col) picker.suit = null;
+    // only one suit of this color with cards left? pick it automatically
+    const opts = SUIT_ORDER.filter(su => SUITS[su].color === col && ALL_CARDS.some(id => id[0] === su && isAvailable(id, picker.except)));
+    if (!picker.suit && opts.length === 1) picker.suit = opts[0];
+    renderPicker();
+  }
+  function pickRank(r) {
+    if (!picker || !picker.suit) return;
+    const id = picker.suit + r;
+    if (!inDungeon(picker.suit, r) || !isAvailable(id, picker.except)) return;
+    const wasChange = !!picker.except;
+    setCard(picker.slot, id);
+    closeSheet();
+    if (!wasChange) openPickerForNext();
+  }
+
+  function openActions(slot) {
+    const c = state.room[slot];
+    if (!c || c.resolved || state.over) return;
+    const id = c.card, v = valueOf(id), role = roleOf(id);
+    const acts = [];
+    const blocked = !canResolve();
+    let reason = '';
+    if (!roomFull()) reason = 'Deal the rest of the room first.';
+    else if (state.resolvedInRoom >= 3) reason = 'You already faced 3 cards. Go to the next room.';
+
+    if (role === 'monster') {
+      if (state.weapon) {
+        const usable = weaponUsableOn(v);
+        const d = usable ? weaponDamage(v) : null;
+        const last = state.weapon.slain[state.weapon.slain.length - 1];
+        acts.push({ how: 'weapon', rec: usable && d < v, text: `Fight with ${label(state.weapon.card)}`,
+          sub: usable ? 'Monster is stacked on your weapon' : `Weapon too worn. Only monsters below ${valueOf(last)}`,
+          out: usable ? (d ? `−${d} HP` : 'no damage') : '', cls: usable && d ? 'dmg' : 'zero', dis: !usable });
+      }
+      acts.push({ how: 'bare', text: 'Fight barehanded', sub: state.weapon ? 'Keeps your weapon fresh' : 'No weapon equipped',
+        out: `−${v} HP`, cls: 'dmg', rec: !state.weapon || !weaponUsableOn(v) });
+    } else if (role === 'weapon') {
+      acts.push({ how: 'equip', rec: true, text: `Equip ${label(id)}`,
+        sub: state.weapon ? `Discards ${label(state.weapon.card)}${state.weapon.slain.length ? ' and ' + state.weapon.slain.length + ' slain' : ''}` : 'Blocks up to ' + v + ' damage',
+        out: 'equip', cls: 'zero' });
+    } else {
+      if (state.potionUsedInRoom) {
+        acts.push({ how: 'discard', rec: true, text: 'Discard potion', sub: 'Only one potion per room has an effect', out: '+0', cls: 'zero' });
+      } else {
+        const gain = Math.min(v, MAX_HP - state.hp);
+        acts.push({ how: 'drink', rec: true, text: `Drink ${label(id)}`, sub: gain < v ? `Health caps at ${MAX_HP} (${v - gain} wasted)` : 'Restores health',
+          out: `+${gain} HP`, cls: gain ? 'heal' : 'zero' });
+      }
+    }
+    const html = acts.map((a, i) => `<button class="act${a.rec ? ' rec' : ''}" data-i="${i}" ${a.dis || blocked ? 'disabled' : ''}>
+        <span class="act-main"><span class="act-t">${decorate(a.text)}</span><small>${decorate(a.sub)}</small></span><span class="out ${a.cls}">${esc(a.out)}</span></button>`).join('');
+    const [kj, ro] = NAMES[id];
+    showSheet(`
+      <div class="sheet-head ah">
+        <div class="ah-card" data-tilt>${cardHTML(id)}</div>
+        <div class="grow"><div class="eyebrow">${ROLE_LABEL[role]} · ${v}</div><h3 class="sheet-title">${fullName(id)}</h3>
+          <div class="ah-name"><span lang="ja">${kj}</span>${ro}</div></div>
+        <button class="close" data-close="1" aria-label="Close">${X_ICON}</button></div>
+      ${reason ? `<p class="reason">${reason}</p>` : ''}
+      <div class="acts">${html}${state.mode === 'virtual' ? '' : `
+        <button class="act" data-change="1"><span class="act-main"><span class="act-t">Change card</span><small>Fix a mis-pick</small></span></button>`}</div>`, false, 'act-sheet');
+    sheet.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const a = acts[+b.dataset.i]; closeSheet(); resolveCard(slot, a.how); });
+    const ch = sheet.querySelector('[data-change]');
+    if (ch) ch.onclick = () => openPicker(slot);
+    sheet.querySelector('[data-close]').onclick = closeSheet;
+  }
+
+  function openGameOver() {
+    const o = state.over, st = state.stats;
+    showSheet(`<div class="over">
+      <span class="seal${o.won ? '' : ' ink'}" lang="ja" aria-hidden="true">${o.won ? '生還' : '討死'}</span>
+      <h3 class="over-title">${o.won ? 'You escaped the dungeon' : 'You died in the dungeon'}</h3>
+      <div class="score">${String(o.score).replace('-', '−')}</div><span class="label">Score</span>
+      <dl class="over-stats">
+        <div><dt>Rooms</dt><dd>${state.roomNo}</dd></div>
+        <div><dt>Slain</dt><dd>${st.slain}</dd></div>
+        <div><dt>Damage</dt><dd>${st.dmg}</dd></div>
+        <div><dt>Healed</dt><dd>${st.healed}</dd></div>
+        <div><dt>Ran</dt><dd>${st.runs}×</dd></div>
+      </dl>
+      <div class="actions">
+        <button class="btn" data-undo="1">Undo last move</button>
+        <button class="btn primary" data-new="1">New game</button>
+      </div></div>`, true, 'over-sheet');
+    sheet.querySelector('[data-undo]').onclick = undo;
+    sheet.querySelector('[data-new]').onclick = newGame;
+  }
+
+  function openRules() {
+    showSheet(`<div class="sheet-head"><div class="grow"><div class="eyebrow">Scoundrel · Zach Gage &amp; Kurt Bieg</div><h3 class="sheet-title">How to play</h3></div>
+        <button class="close" data-close="1" aria-label="Close">${X_ICON}</button></div>
+      <div class="rules">
+        <section><h4>Setup</h4><ul><li>Remove the jokers, red face cards and red aces. That leaves a 44-card dungeon.</li><li>Start with 20 health. Health never goes above 20.</li></ul></section>
+        <section><h4>Cards</h4><ul><li>${decorate('♣ ♠')} <b>Monsters</b> deal damage equal to their value. J is 11, Q 12, K 13, A 14.</li>
+          <li>${decorate('♦')} <b>Weapons</b> must be equipped and replace your old weapon.</li><li>${decorate('♥')} <b>Potions</b> heal their value. Only one per room works.</li></ul></section>
+        <section><h4>Each room</h4><ul><li>Deal until 4 cards are face up.</li><li>Either <b>run</b>, putting all 4 at the bottom of the dungeon (never twice in a row), or face 3 of the 4 cards.</li>
+          <li>The 4th card carries into the next room.</li></ul></section>
+        <section><h4>Fighting</h4><ul><li>Barehanded, you take full damage.</li><li>With a weapon, you take the monster's value minus the weapon's, never below 0.</li>
+          <li>After a kill, a weapon only works on monsters <b>lower</b> than the last one it slew.</li></ul></section>
+        <section><h4>Score</h4><ul><li>Die, and you score minus the value of every monster still alive.</li><li>Survive, and you score your remaining health. At 20 health with a potion as your last card, add that potion's value.</li></ul></section>
+        <section><h4>Using this app</h4><ul>${state.mode === 'virtual'
+          ? '<li>The app shuffles the 44 cards and deals every room. Cards you run from go to the bottom of its deck.</li>'
+          : '<li>Tap an empty slot, choose the suit\'s deck, then pick your card from the fan. Cards without ink are already out of play.</li>'}
+          <li>Tap a dealt card to face it. Every outcome is worked out before you choose.</li><li>Everything can be undone, and progress saves automatically.</li>
+          <li>${state.mode === 'virtual' ? 'Got cards with you? Pick <b>Real deck</b> in the Dungeon panel to deal your own.' : 'No cards with you? Pick <b>Virtual deck</b> in the Dungeon panel and the app shuffles and deals.'}</li></ul></section>
+      </div>`, false, 'rules-sheet');
+    sheet.querySelector('[data-close]').onclick = closeSheet;
+  }
+
+  // ---------- Splash ----------
+  // The title card shows on every page load and new game, holds a few seconds, then lifts to reveal the table.
+  const splash = $('splash'), app = $('app'), body = document.body;
+  let splashTimers = [], ghost = null;
+  function playSplash(enter) {
+    splashTimers.forEach(clearTimeout);
+    if (ghost) { ghost.remove(); ghost = null; }
+    if (enter) {
+      // render() calls this before it redraws, so the copy still shows the last game
+      const r = app.getBoundingClientRect();
+      ghost = app.cloneNode(true);
+      ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      ghost.removeAttribute('id');
+      ghost.classList.add('ghost');
+      ghost.inert = true;
+      ghost.setAttribute('aria-hidden', 'true');
+      Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px',
+        backgroundPosition: `${-(r.left + scrollX)}px ${-(r.top + scrollY)}px` }); // paper grain lines up with the page's
+      app.after(ghost);
+    }
+    body.classList.add('is-splash');
+    app.inert = true;
+    splash.hidden = false;
+    splash.className = 'splash';
+    void splash.offsetWidth; // restart the animations
+    splash.className = 'splash run' + (enter ? ' late enter' : '');
+    const t0 = enter ? 800 : 0; // a new game lowers the curtain first
+    splashTimers = [
+      setTimeout(() => {
+        body.classList.add('is-veiled');
+        if (ghost) { ghost.remove(); ghost = null; scrollTo(0, 0); }
+      }, t0),
+      // drop the curtain's animation once it is down, or its fill would cancel the lift's transition
+      setTimeout(() => splash.classList.remove('enter'), t0 + 200),
+      setTimeout(() => {
+        splash.classList.add('out');
+        body.classList.remove('is-veiled');
+        dealt = []; render(); // deal the room in again as it comes into view
+      }, t0 + 3600),
+      setTimeout(() => {
+        body.classList.remove('is-splash');
+        app.inert = false;
+        // an open sheet already played its entrance out of sight, so play it again
+        [backdrop, sheet].forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+      }, t0 + 4150),
+      setTimeout(() => { splash.hidden = true; }, t0 + 4700),
+    ];
+  }
+  // keys wait for the table, so nothing gets picked behind the splash
+  document.addEventListener('keydown', e => { if (body.classList.contains('is-splash')) e.stopImmediatePropagation(); }, true);
+
+  // ---------- Tilt ----------
+  // Under a mouse, a card leans toward the pointer and catches the light, like a credit card turned in the hand.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let tilted = null;
+  function untilt() {
+    if (!tilted) return;
+    tilted.classList.remove('tilting');
+    ['--tx', '--ty', '--gx', '--gy'].forEach(v => tilted.style.removeProperty(v));
+    tilted = null;
+  }
+  document.addEventListener('pointermove', e => {
+    const host = e.pointerType === 'mouse' && !calm.matches ? e.target.closest('[data-tilt]') : null;
+    if (host !== tilted) untilt();
+    if (!host) return;
+    const face = host.firstElementChild, r = host.getBoundingClientRect();
+    // fan cards are rotated, so measure the pointer along the card's own axes, from -1 to 1
+    const a = (parseFloat(host.style.getPropertyValue('--rot')) || 0) * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+    const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+    // a hovered card also rises, so measure from where it sits now
+    const rs = getComputedStyle(face).getPropertyValue('--rise').trim();
+    const rise = rs.endsWith('%') ? parseFloat(rs) / 100 * face.offsetHeight : parseFloat(rs) || 0;
+    const fx = face.offsetLeft + face.offsetWidth / 2 - host.offsetWidth / 2, fy = face.offsetTop + rise + face.offsetHeight / 2 - host.offsetHeight / 2;
+    const x = Math.max(-1, Math.min(1, (dx * cos + dy * sin - fx) / (face.offsetWidth / 2)));
+    const y = Math.max(-1, Math.min(1, (dy * cos - dx * sin - fy) / (face.offsetHeight / 2)));
+    host.style.setProperty('--tx', x.toFixed(3));
+    host.style.setProperty('--ty', y.toFixed(3));
+    host.style.setProperty('--gx', (50 + x * 50).toFixed(1) + '%');
+    host.style.setProperty('--gy', (50 + y * 50).toFixed(1) + '%');
+    host.classList.add('tilting');
+    tilted = host;
+  }, { passive: true });
+  document.addEventListener('pointerout', e => { if (!e.relatedTarget) untilt(); });
+
+  // ---------- Wiring ----------
+  $('undoBtn').onclick = undo;
+  $('runBtn').onclick = runAway;
+  $('nextBtn').onclick = nextRoom;
+  $('rulesBtn').onclick = openRules;
+  $('newBtn').onclick = () => { if (!state.log.length || confirm('Start a new game? Current progress will be lost.')) newGame(); };
+  $('deckMode').querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+    if (e.key === 'Escape') { closeSheet(); return; }
+    if (!picker || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    const suitKeys = { c: 'C', s: 'S', h: 'H', d: 'D' };
+    const rankKeys = { j: 11, q: 12, k: 13, a: 14, t: 10, '0': 10 };
+    if (suitKeys[k]) pickSuit(suitKeys[k]);
+    else if (k === 'b') pickColor('black');
+    else if (k === 'r') pickColor('red');
+    else if (rankKeys[k]) pickRank(rankKeys[k]);
+    else if (k === '1') pickRank(10);
+    else if (/^[2-9]$/.test(k)) pickRank(+k);
+  });
+
+  load();
+  if (!state.log.length) logStart();
+  render();
+  if (!state.over && !roomFull()) openPickerForNext();
+})();
+</script>
+</body>
+</html>
