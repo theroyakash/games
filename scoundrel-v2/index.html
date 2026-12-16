@@ -111,6 +111,41 @@
   .nav button:hover:not(:disabled)::after { transform: scaleX(1); }
   .nav button:disabled { color: var(--ink-4); }
 
+  /* download: a box at the end of the header. It fans out a window of desktop builds, pivoting on the button. */
+  .top .brand { margin-right: auto; }
+  .dl { position: relative; flex: none; margin-left: clamp(2px, 1.4vw, 20px); }
+  .dl-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 13px; border-radius: 999px;
+    font-weight: 500; font-size: 14px; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule);
+    transition: background .25s, color .25s, box-shadow .25s, transform .3s var(--ease); }
+  .dl-btn svg { width: 14px; height: 14px; flex: none; }
+  .dl-btn:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .dl-btn:active { transform: scale(.96); }
+  .dl-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 20px -12px rgba(var(--sh), .7); }
+  .dl-menu { position: absolute; z-index: 30; top: calc(100% + 12px); right: 0; width: min(312px, calc(100vw - 2 * var(--gutter)));
+    padding: 18px 20px 16px; border-radius: 22px; transform-origin: var(--ox, 80%) -30px;
+    background: var(--grain), linear-gradient(158deg, var(--card-hi), #f8f5ef 48%, var(--card-lo)); box-shadow: var(--lift);
+    animation: dlOpen .5s var(--ease) both; }
+  .dl-menu[hidden] { display: none; }
+  .dl-list { margin-top: 14px; border-top: 1px solid var(--rule); }
+  /* the rows tilt in one after another from the button's side, like cards being dealt */
+  .dl-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 14px 4px;
+    border-bottom: 1px solid var(--rule); color: inherit; text-decoration: none; transform-origin: 100% 0;
+    animation: dlDeal .5s var(--ease) both; animation-delay: calc(110ms + var(--i) * 60ms); transition: background .25s; }
+  .dl-item:hover { background: rgba(var(--sh), .04); }
+  .dl-item:focus-visible { outline-offset: -1px; border-radius: 8px; }
+  .dl-os { font-weight: 500; font-size: 17px; line-height: 1.2; }
+  .dl-item small { font-size: 13px; line-height: 1.3; color: var(--ink-3); }
+  .dl-file { grid-column: 2; grid-row: 1 / 3; display: inline-flex; align-items: center; gap: 9px; font: 400 12px/1 var(--f-mono); color: var(--ink-3); transition: color .2s; }
+  .dl-file svg { width: 15px; height: 15px; transition: transform .3s var(--ease); }
+  .dl-item:hover .dl-file, .dl-item:focus-visible .dl-file { color: var(--ink); }
+  .dl-item:hover .dl-file svg { transform: translateY(2px); }
+  .dl-note { margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+  .dl-note a { color: var(--ink-2); text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: var(--ink-4); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+  .dl-note a:hover { text-decoration-color: currentColor; }
+  /* the window turns solid early so nothing shows through while it unfolds */
+  @keyframes dlOpen { from { opacity: 0; transform: translateY(-6px) rotate(-7deg) scale(.6); } 30% { opacity: 1; } }
+  @keyframes dlDeal { from { opacity: 0; transform: translateY(-14px) rotate(calc(-3deg - var(--i) * 2deg)); } 50% { opacity: 1; } }
+
   .seal { display: inline-block; flex: none; writing-mode: vertical-rl; text-orientation: upright;
     font: 800 clamp(12px, 1.3vw, 18px)/1 var(--f-jp); letter-spacing: .14em;
     color: #faf0e9; background: var(--shu); padding: .55em .36em .41em; border-radius: .2em;
@@ -658,6 +693,14 @@
     .act-t { font-size: 16px; }
     .act.rec:not(:disabled) .act-t::after { display: none; }
     .act.rec:not(:disabled) .out { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+    /* phones: the download box shrinks to its icon. The label stays for screen readers. */
+    .dl { margin-left: 0; }
+    .dl-btn { width: 34px; height: 34px; padding: 0; justify-content: center; }
+    .dl-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  /* the smallest phones have no room left in the header */
+  @media (max-width: 359px) {
+    .dl { display: none; }
   }
   @media (max-width: 340px) {
     .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -675,6 +718,7 @@
   <symbol id="s-D" viewBox="0 0 24 24"><path d="M12 1.8c1.6 3.2 4 6.6 6.8 10.2-2.8 3.6-5.2 7-6.8 10.2-1.6-3.2-4-6.6-6.8-10.2C8 8.4 10.4 5 12 1.8z"/></symbol>
   <symbol id="i-sword" viewBox="0 0 16 16"><path d="M14.4 1.6 6.9 9.1M4.7 7.3l4 4M5.9 10.1 2 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.2v8.4M4.4 7.2 8 10.8l3.6-3.6M2.6 13.7h10.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <div class="splash run" id="splash" aria-hidden="true">
@@ -694,6 +738,18 @@
       <button id="rulesBtn" title="Rules">Rules</button>
       <button id="newBtn" title="New game">New<span class="wide"> game</span></button>
     </nav>
+    <div class="dl" id="dl">
+      <button class="dl-btn" id="dlBtn" aria-expanded="false" aria-controls="dlMenu" title="Download the desktop app"><svg aria-hidden="true"><use href="#i-down"/></svg><span class="dl-lbl">Download</span></button>
+      <div class="dl-menu" id="dlMenu" hidden>
+        <div class="eyebrow">Desktop app</div>
+        <div class="dl-list">
+          <a class="dl-item" style="--i:0" href="https://github.com/theroyakash/games/releases/download/scoundrel-desktop/Scoundrel-macOS-universal.dmg"><span class="dl-os">macOS</span><small>Apple silicon and Intel</small><span class="dl-file">.dmg<svg aria-hidden="true"><use href="#i-down"/></svg></span></a>
+          <a class="dl-item" style="--i:1" href="https://github.com/theroyakash/games/releases/download/scoundrel-desktop/Scoundrel-Windows-x64-setup.exe"><span class="dl-os">Windows</span><small>Windows 10 and 11, 64-bit</small><span class="dl-file">.exe<svg aria-hidden="true"><use href="#i-down"/></svg></span></a>
+          <a class="dl-item" style="--i:2" href="https://github.com/theroyakash/games/releases/download/scoundrel-desktop/Scoundrel-Linux-x86_64.AppImage"><span class="dl-os">Linux</span><small>64-bit, most distributions</small><span class="dl-file">.AppImage<svg aria-hidden="true"><use href="#i-down"/></svg></span></a>
+        </div>
+        <p class="dl-note">The builds aren't signed yet, so macOS and Windows ask before the first launch. <a href="https://github.com/theroyakash/games/releases/tag/scoundrel-desktop">Install notes</a></p>
+      </div>
+    </div>
   </header>
 
   <main class="main">
@@ -1530,17 +1586,42 @@
   }, { passive: true });
   document.addEventListener('pointerout', e => { if (!e.relatedTarget) untilt(); });
 
+  // ---------- Download ----------
+  // The Download box fans out links to the desktop builds. The desktop app itself has no use for it.
+  const dl = $('dl'), dlBtn = $('dlBtn'), dlMenu = $('dlMenu');
+  const dlOpen = () => !dlMenu.hidden;
+  function toggleDl(open) {
+    if (open === dlOpen()) return;
+    dlMenu.hidden = !open;
+    dlBtn.setAttribute('aria-expanded', open);
+    // pivot the window on the middle of the button (layout boxes, since the opening animation transforms the menu)
+    if (open) dlMenu.style.setProperty('--ox', (dlBtn.offsetLeft + dlBtn.offsetWidth / 2 - dlMenu.offsetLeft).toFixed(1) + 'px');
+  }
+  if (window.isTauri) dl.remove();
+  else {
+    dlBtn.onclick = () => toggleDl(!dlOpen());
+    dlMenu.addEventListener('click', e => { if (e.target.closest('a')) toggleDl(false); });
+    document.addEventListener('pointerdown', e => { if (!dl.contains(e.target)) toggleDl(false); });
+    // tabbing away closes it. Clicks are left to pointerdown, since Safari doesn't focus links on click.
+    dl.addEventListener('focusout', e => { if (e.relatedTarget && !dl.contains(e.relatedTarget)) toggleDl(false); });
+  }
+
   // ---------- Wiring ----------
   $('undoBtn').onclick = undo;
   $('runBtn').onclick = runAway;
   $('nextBtn').onclick = nextRoom;
   $('rulesBtn').onclick = openRules;
-  $('newBtn').onclick = () => { if (!state.log.length || confirm('Start a new game? Current progress will be lost.')) newGame(); };
+  // In the desktop app confirm() is a native dialog that returns a promise, so wait for the answer.
+  $('newBtn').onclick = async () => { if (!state.log.length || await confirm('Start a new game? Current progress will be lost.')) newGame(); };
   $('deckMode').querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-    if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key === 'Escape') {
+      if (dlOpen()) { if (dl.contains(document.activeElement)) dlBtn.focus(); toggleDl(false); }
+      else closeSheet();
+      return;
+    }
     if (!picker || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     const suitKeys = { c: 'C', s: 'S', h: 'H', d: 'D' };

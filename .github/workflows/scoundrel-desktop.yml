@@ -1,0 +1,154 @@
+# Builds the Scoundrel desktop app for macOS, Windows and Linux and publishes the installers to the
+# scoundrel-desktop release. The Download box in scoundrel-v2 links to those files by name, so every
+# run replaces them in place and the links never change.
+name: Scoundrel desktop
+
+on:
+  push:
+    branches: [mainline]
+    paths:
+      - scoundrel-v2/index.html
+      - scoundrel-v2/fonts/**
+      - scoundrel-desktop/**
+      - '!scoundrel-desktop/**/*.md'
+      - .github/workflows/scoundrel-desktop.yml
+  workflow_dispatch:
+
+# One run at a time. A newer push waits instead of cancelling a run halfway through replacing files.
+concurrency:
+  group: scoundrel-desktop
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TAG: scoundrel-desktop
+
+jobs:
+  build:
+    name: Build for ${{ matrix.name }}
+    strategy:
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest
+            # one download for Apple silicon and Intel Macs
+            args: --target universal-apple-darwin
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: Windows
+            os: windows-latest
+          - name: Linux
+            # the oldest supported runner, so the AppImage runs on older distributions too
+            os: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: scoundrel-desktop
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scoundrel-desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: scoundrel-desktop/src-tauri
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf xdg-utils
+
+      - run: npm ci
+
+      # Clear bundles a cached target folder may still hold, so each glob below matches exactly one file.
+      - name: Build
+        run: |
+          rm -rf src-tauri/target/release/bundle src-tauri/target/universal-apple-darwin/release/bundle
+          npx tauri build ${{ matrix.args }}
+
+      - name: Give the installers stable names
+        run: |
+          mkdir out
+          case "$RUNNER_OS" in
+            macOS)
+              cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg out/Scoundrel-macOS-universal.dmg ;;
+            Windows)
+              cp src-tauri/target/release/bundle/nsis/*-setup.exe out/Scoundrel-Windows-x64-setup.exe ;;
+            Linux)
+              cp src-tauri/target/release/bundle/appimage/*.AppImage out/Scoundrel-Linux-x86_64.AppImage
+              cp src-tauri/target/release/bundle/deb/*.deb out/Scoundrel-Linux-amd64.deb ;;
+          esac
+          ls -l out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scoundrel-${{ matrix.name }}
+          path: scoundrel-desktop/out/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish the release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          pattern: scoundrel-*
+          merge-multiple: true
+
+      - name: Write release notes
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' scoundrel-desktop/src-tauri/Cargo.toml | head -n 1)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Scoundrel $version for macOS, Windows and Linux, built from ${GITHUB_SHA::7}. The Download box on https://games.theroyakash.com/scoundrel-v2/ links to these files, and every build of mainline replaces them.
+
+          **macOS.** Open the .dmg and drag Scoundrel into Applications. The app isn't notarized, so macOS blocks the first launch. Open System Settings, go to Privacy & Security, and click Open Anyway.
+
+          **Windows.** Run the installer. SmartScreen warns about an unknown publisher the first time. Click More info, then Run anyway.
+
+          **Linux.** Run \`chmod +x Scoundrel-Linux-x86_64.AppImage\`, then open it. On Debian or Ubuntu you can install the .deb instead.
+
+          SHA256SUMS.txt lists a checksum for each file.
+          EOF
+          (cd out && sha256sum Scoundrel-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Point the tag at this commit
+        run: |
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true --silent
+          else
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          fi
+
+      - name: Upload the installers
+        run: |
+          title="Scoundrel desktop $VERSION"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" --verify-tag --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$TAG" out/* --clobber

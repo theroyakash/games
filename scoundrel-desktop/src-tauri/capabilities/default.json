@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The game window may open native message dialogs, which back window.confirm() for starting a new game.",
+  "windows": ["main"],
+  "permissions": ["dialog:allow-message"]
+}

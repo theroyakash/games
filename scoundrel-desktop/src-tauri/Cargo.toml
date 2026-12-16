@@ -1,0 +1,22 @@
+[package]
+name = "scoundrel"
+version = "2.0.0"
+description = "A companion for playing the solo card game Scoundrel"
+authors = ["theroyakash"]
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }
+tauri-plugin-dialog = "2.9.0"
+
+# Smaller downloads: the app does no heavy work, so size matters more than speed.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

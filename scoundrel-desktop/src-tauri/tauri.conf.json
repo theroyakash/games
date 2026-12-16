@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Scoundrel",
+  "identifier": "com.theroyakash.scoundrel",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeDevCommand": { "script": "npm run web", "wait": true },
+    "beforeBuildCommand": "npm run web"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Scoundrel",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 380,
+        "minHeight": 600,
+        "center": true,
+        "backgroundColor": "#f0ede6"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "category": "CardGame",
+    "shortDescription": "A companion for playing the solo card game Scoundrel",
+    "longDescription": "Deal a real deck and Scoundrel keeps count of health, weapons and the dungeon, or let it shuffle and deal a virtual deck. After the solo card game by Zach Gage and Kurt Bieg.",
+    "homepage": "https://games.theroyakash.com/scoundrel-v2/",
+    "icon": [
+      "icons/icon.png",
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
